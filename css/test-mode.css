@@ -1,0 +1,87 @@
+/* Test Mode Styles - High Visibility & Specialized */
+:root {
+    --test-amber: #f59e0b;
+    --test-dark: #1e293b;
+}
+
+.test-mode-badge {
+    background: var(--test-amber);
+    color: #000;
+    padding: 2px 8px;
+    border-radius: 4px;
+    font-size: 0.65rem;
+    font-weight: 800;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    border: 1px solid #000;
+    margin-right: 10px;
+}
+
+.test-mode-toggle-container {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    padding: 12px 15px;
+    background: var(--test-dark);
+    border-radius: 8px;
+    margin-bottom: 20px;
+    border: 2px solid var(--test-amber);
+    box-sizing: border-box;
+}
+
+.test-mode-label {
+    font-size: 0.85rem;
+    font-weight: 800;
+    color: var(--test-amber);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.test-mode-switch {
+    position: relative;
+    display: inline-block;
+    width: 40px;
+    height: 20px;
+    flex-shrink: 0;
+}
+
+.test-mode-switch input {
+    opacity: 0;
+    width: 0;
+    height: 0;
+}
+
+.test-mode-slider {
+    position: absolute;
+    cursor: pointer;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background-color: #475569;
+    transition: none;
+    /* Alta performance: sem transições suaves Desativadas */
+    border-radius: 20px;
+}
+
+.test-mode-slider:before {
+    position: absolute;
+    content: "";
+    height: 14px;
+    width: 14px;
+    left: 3px;
+    bottom: 3px;
+    background-color: white;
+    transition: none;
+    border-radius: 50%;
+}
+
+.test-mode-switch input:checked+.test-mode-slider {
+    background-color: var(--test-amber);
+}
+
+.test-mode-switch input:checked+.test-mode-slider:before {
+    transform: translateX(20px);
+}

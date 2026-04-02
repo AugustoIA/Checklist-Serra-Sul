@@ -1,0 +1,96 @@
+/**
+ * GOOGLE APPS SCRIPT - VERSÃO 27.0 (RESOLUÇÃO DE CONFLITO DE ABA)
+ * Esta versão é programada para ignorar abas vazias e priorizar a aba "Endereços".
+ */
+
+const ID_PLANILHA_IMOVEIS = "1z4MZba1FQRQrGrzPt-uY9tDndHUStNY4Ocsn79_WH9U";
+
+function doGet(e) {
+  var result = { success: true, enderecos: [], checklists: [], ordens_servico: [] };
+  try {
+    var ss = SpreadsheetApp.getActiveSpreadsheet();
+    
+    // 1. BUSCA IMÓVEIS (Prioridade total para a aba com acento)
+    try {
+      var ext = SpreadsheetApp.openById(ID_PLANILHA_IMOVEIS);
+      // Procuramos primeiro pela aba "Endereços" (Exata)
+      // Se não achar, tentamos variações, mas SEMPRE validando se tem dados.
+      result.enderecos = extrairDadosValidados(ext, ["Endereços", "Endereço", "enderecos", "imoveis", "Dados"]);
+    } catch (err) {
+      // Fallback para a planilha local
+      result.enderecos = extrairDadosValidados(ss, ["Endereços", "enderecos", "imoveis"]);
+    }
+
+    // 2. BUSCA CHECKLISTS E OS
+    result.checklists = extrairDadosValidados(ss, ["checklists", "Checklists", "Dados"]);
+    result.ordens_servico = extrairDadosValidados(ss, ["ordens_servico", "OS", "Ordens_Serviço (Execução)"]);
+
+    return ContentService.createTextOutput(JSON.stringify(result)).setMimeType(ContentService.MimeType.JSON);
+  } catch (err) {
+    return ContentService.createTextOutput(JSON.stringify({success:false, error:err.toString()})).setMimeType(ContentService.MimeType.JSON);
+  }
+}
+
+/**
+ * Função inteligente que só aceita a aba se ela tiver DADOS (mais de 1 linha)
+ */
+function extrairDadosValidados(ss, nomesSugeridos) {
+  var sheet = null;
+  
+  // Passo 1: Tenta pelos nomes sugeridos na ordem de importância
+  for (var i = 0; i < nomesSugeridos.length; i++) {
+    var s = ss.getSheetByName(nomesSugeridos[i]);
+    if (s && s.getLastRow() > 1) { // Só aceita se tiver mais de 1 linha (cabeçalho + dado)
+      sheet = s;
+      break;
+    }
+  }
+  
+  // Passo 2: Se não achou nenhum dos sugeridos com dados, vasculha TODAS as abas
+  if (!sheet) {
+    var allSheets = ss.getSheets();
+    for (var j = 0; j < allSheets.length; j++) {
+      if (allSheets[j].getLastRow() > 1) {
+        sheet = allSheets[j];
+        break;
+      }
+    }
+  }
+
+  if (!sheet) return [];
+  
+  var values = sheet.getDataRange().getValues();
+  var headers = values[0];
+  
+  return values.slice(1).map(function(row) {
+    var obj = {};
+    headers.forEach(function(h, idx) { 
+      if (h) {
+        var key = h.toString().trim();
+        obj[key] = row[idx]; 
+      }
+    });
+    return obj;
+  });
+}
+
+function doPost(e){ 
+  try {
+    var ss = SpreadsheetApp.getActiveSpreadsheet();
+    var data = JSON.parse(e.postData.contents);
+    var sheetName = data.type === 'checklist' ? 'checklists' : 'ordens_servico';
+    var sheet = ss.getSheetByName(sheetName);
+    if (!sheet) sheet = ss.insertSheet(sheetName);
+    
+    var payload = data.payload;
+    if (sheet.getLastRow() === 0) {
+      sheet.appendRow(Object.keys(payload));
+    }
+    sheet.appendRow(Object.values(payload));
+    return ContentService.createTextOutput(JSON.stringify({success:true})).setMimeType(ContentService.MimeType.JSON);
+  } catch(err) {
+    return ContentService.createTextOutput(JSON.stringify({success:false, error: err.toString()})).setMimeType(ContentService.MimeType.JSON);
+  }
+}
+
+function autorizar(){ SpreadsheetApp.openById(ID_PLANILHA_IMOVEIS); }

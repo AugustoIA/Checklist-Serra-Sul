@@ -1,0 +1,14 @@
+﻿
+> checklist-obras-serra-sul-enterprise@1.0.0 build
+> next build
+
+  Ôû▓ Next.js 14.2.14
+  - Environments: .env.local
+
+   Creating an optimized production build ...
+ Ô£ô (pwa) Compiling for server...
+ Ô£ô (pwa) Compiling for server...
+ Ô£ô (pwa) Compiling for client (static)...
+ Ôùï (pwa) Service worker: C:\Users\Augusto\Documents\APPS Augusto\checklist-obras - Serra Sul\frontend\public\sw.js
+ Ôùï (pwa)   URL: /sw.js
+ Ôùï (pwa)   Scope: /

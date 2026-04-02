@@ -1,0 +1,134 @@
+/**
+ * GOOGLE APPS SCRIPT - VERSÃO 26.0 (COM SUPORTE A UPDATE)
+ * Esta versão permite atualizar linhas existentes (Update) em vez de apenas adicionar novas.
+ */
+
+// ID da Planilha de Imóveis (Onde ficam os endereços)
+const ID_PLANILHA_IMOVEIS = "1z4MZba1FQRQrGrzPt-uY9tDndHUStNY4Ocsn79_WH9U";
+
+function doGet(e) {
+  var result = {
+    success: true,
+    enderecos: [],
+    checklists: [],
+    ordens_servico: []
+  };
+
+  try {
+    var ss = SpreadsheetApp.getActiveSpreadsheet();
+    
+    // 1. BUSCA ENDEREÇOS
+    try {
+      if (ID_PLANILHA_IMOVEIS) {
+        var ext = SpreadsheetApp.openById(ID_PLANILHA_IMOVEIS);
+        result.enderecos = extrairDadosSmart(ext, ["enderecos", "imoveis", "CRM", "Dados"]);
+      }
+    } catch (err) {
+      result.enderecos = extrairDadosSmart(ss, ["enderecos", "imoveis", "Dados"]);
+    }
+
+    // 2. BUSCA CHECKLISTS E OS NA PLANILHA DO SCRIPT
+    result.checklists = extrairDadosSmart(ss, ["checklists", "Checklists"]);
+    result.ordens_servico = extrairDadosSmart(ss, ["ordens_servico", "OS"]);
+
+    return ContentService.createTextOutput(JSON.stringify(result)).setMimeType(ContentService.MimeType.JSON);
+
+  } catch (err) {
+    return ContentService.createTextOutput(JSON.stringify({ 
+      success: false, 
+      error: err.toString() 
+    })).setMimeType(ContentService.MimeType.JSON);
+  }
+}
+
+function doPost(e) {
+  try {
+    var ss = SpreadsheetApp.getActiveSpreadsheet();
+    var data = JSON.parse(e.postData.contents);
+    var payload = data.payload;
+    var action = payload.action || 'create';
+    
+    // Identifica a coluna de ID baseada no tipo
+    var idField = data.type === 'os' ? 'Nº OS' : 'id';
+    var idValue = payload[idField];
+
+    // Tenta encontrar a planilha correta (pode ser "ordens_servico" ou "OS")
+    var sheetName = data.type === 'os' ? 'ordens_servico' : 'checklists';
+    var sheet = ss.getSheetByName(sheetName);
+    
+    if (!sheet && data.type === 'os') {
+      sheet = ss.getSheetByName('OS');
+    }
+    
+    if (!sheet) {
+       sheet = ss.insertSheet(sheetName);
+    }
+
+    if (action === 'update' && idValue) {
+      var range = sheet.getDataRange();
+      var values = range.getValues();
+      var headers = values[0];
+      var idCol = headers.indexOf(idField);
+      
+      if (idCol !== -1) {
+        for (var i = 1; i < values.length; i++) {
+          if (values[i][idCol].toString() === idValue.toString()) {
+            // Encontrou a linha! Vamos atualizar apenas os campos fornecidos
+            var rowToUpdate = values[i];
+            headers.forEach(function(h, idx) {
+              if (payload[h] !== undefined) {
+                rowToUpdate[idx] = payload[h];
+              }
+            });
+            sheet.getRange(i + 1, 1, 1, headers.length).setValues([rowToUpdate]);
+            return ContentService.createTextOutput(JSON.stringify({success:true, message: 'Updated'})).setMimeType(ContentService.MimeType.JSON);
+          }
+        }
+      }
+    }
+    
+    // Se não for update ou não encontrar a linha, faz append normal
+    if (sheet.getLastRow() === 0) {
+      sheet.appendRow(Object.keys(payload));
+    }
+    
+    // Alinha os dados com os cabeçalhos existentes para evitar bagunça nas colunas
+    var headers = sheet.getRange(1, 1, 1, sheet.getLastColumn()).getValues()[0];
+    var rowData = headers.map(function(h) {
+      return payload[h] !== undefined ? payload[h] : "";
+    });
+    
+    sheet.appendRow(rowData);
+    
+    return ContentService.createTextOutput(JSON.stringify({success:true})).setMimeType(ContentService.MimeType.JSON);
+  } catch(err) {
+    return ContentService.createTextOutput(JSON.stringify({success:false, error: err.toString()})).setMimeType(ContentService.MimeType.JSON);
+  }
+}
+
+/**
+ * Função inteligente para extrair data de qualquer aba baseada em sugestões de nomes
+ */
+function extrairDadosSmart(ss, sugestoes) {
+  var sheet = null;
+  for (var i = 0; i < sugestoes.length; i++) {
+    sheet = ss.getSheetByName(sugestoes[i]);
+    if (sheet) break;
+  }
+  
+  if (!sheet) sheet = ss.getSheets()[0];
+  if (!sheet) return [];
+  
+  var range = sheet.getDataRange();
+  var values = range.getValues();
+  if (values.length < 2) return []; 
+  
+  var headers = values[0];
+  return values.slice(1).map(function(row) {
+    var obj = {};
+    headers.forEach(function(h, idx) { 
+      if (h) obj[h.toString().trim()] = row[idx]; 
+    });
+    return obj;
+  });
+}

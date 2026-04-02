@@ -1,0 +1,981 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="theme-color" content="#1a5a8a">
+    <meta name="description" content="Sistema de Checklist e OS para Reforma de Imóvel - Serra Sul">
+    <title>Checklist de Obras - Serra Sul</title>
+    <link rel="manifest" href="manifest.json">
+    <link rel="apple-touch-icon" href="icons/icon-192.png">
+    <link rel="preload" href="assets/logo.png" as="image">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="css/styles.css?v=25">
+    <link rel="stylesheet" href="css/premium.css?v=25">
+    <link rel="stylesheet" href="css/test-mode.css?v=25">
+</head>
+
+<body>
+    <!-- Loading Overlay (Premium Splash Screen) -->
+    <div id="loadingOverlay" class="loading-overlay hidden">
+        <div class="splash-bg"></div>
+        <div class="loading-container">
+            <!-- Logo área -->
+            <div class="splash-logo-wrap">
+                <div class="splash-ring"></div>
+                <img src="assets/logo.png" alt="Serra Sul" class="splash-logo" onerror="this.style.display='none'">
+            </div>
+
+            <!-- Brand -->
+            <div class="splash-brand">
+                <h1 class="splash-title">SERRA SUL</h1>
+                <p class="splash-subtitle">Sistema de Gestão de Obras</p>
+            </div>
+
+            <!-- Message & Progress -->
+            <div class="splash-status">
+                <p id="loadingMessage" class="splash-message">Carregando...</p>
+                <p id="loadingStatus" class="loading-status"></p>
+                <div class="splash-progress-wrap" id="loadingProgressContainer">
+                    <div class="splash-progress-bar" id="loadingProgressBar" style="width: 0%"></div>
+                </div>
+                <div class="splash-dots">
+                    <span></span><span></span><span></span>
+                </div>
+            </div>
+
+            <!-- Footer -->
+            <p class="splash-footer">Segurança · Produtividade · Bem Estar</p>
+        </div>
+    </div>
+
+
+    <!-- Toast Notification -->
+    <div id="toast" class="toast hidden"></div>
+
+    <!-- Header -->
+    <header class="header">
+        <div class="header-content">
+            <button id="sidebarToggle" class="sidebar-toggle-btn" onclick="toggleSidebar()" title="Recolher Menu">
+                <i class="fas fa-bars"></i>
+            </button>
+            <img src="assets/logo.png" alt="Logo Serra Sul" class="logo" id="logo" fetchpriority="high">
+            <!-- Hidden Vale Logo for PDF use -->
+            <img src="assets/vale-logo.png" id="valeLogo" class="hidden" loading="lazy">
+            <div class="header-text">
+                <h1 id="headerTitle">CHECK-LIST</h1>
+                <p id="headerSubtitle">INSPEÇÃO PARA REFORMA DE IMÓVEL</p>
+                <p id="headerContract" class="header-contract">Serra Sul - Contrato ACG</p>
+            </div>
+            <div id="testModeBadge" class="test-mode-badge hidden">
+                <i class="fas fa-flask"></i> MODO TESTE ATIVO
+            </div>
+            <div id="connectionStatus" class="connection-status online">
+                <i class="fas fa-circle"></i> <span>Online</span>
+            </div>
+            <button class="mobile-tool-trigger" onclick="toggleMobileTools()" title="Ferramentas e Ações">
+                <i class="fas fa-screwdriver-wrench"></i>
+            </button>
+        </div>
+    </header>
+
+    <!-- Module Navigation -->
+    <nav class="module-nav">
+        <div class="nav-brand">
+            <img src="assets/logo.png" alt="Logo" class="sidebar-logo">
+            <span class="brand-name">SERRA SUL</span>
+        </div>
+        <div class="nav-items">
+            <button class="module-btn" data-module="dashboard" onclick="switchModule('dashboard')">
+                <i class="fas fa-chart-pie"></i> <span>Dashboard</span>
+            </button>
+            <button class="module-btn active" data-module="checklist" onclick="switchModule('checklist')">
+                <i class="fas fa-list-check"></i> <span>Checklist</span>
+            </button>
+            <button class="module-btn" data-module="os" onclick="switchModule('os')">
+                <i class="fas fa-file-invoice"></i> <span>O.S.</span>
+            </button>
+            <button class="module-btn" data-module="finalizacao" onclick="switchModule('finalizacao')">
+                <i class="fas fa-file-contract"></i> <span>Finalização</span>
+            </button>
+            <button class="module-btn" data-module="property" onclick="switchModule('property')">
+                <i class="fas fa-home"></i> <span>Imóveis (CRM)</span>
+            </button>
+        </div>
+
+        <!-- Sidebar Widgets (Productivity) -->
+        <div class="sidebar-widgets">
+            <!-- Widget: Checklist Progress (Only for Checklist) -->
+            <div id="sidebarChecklistProgress" class="sidebar-widget">
+                <div class="widget-header">
+                    <i class="fas fa-list-check"></i>
+                    <span>Progresso da Inspeção</span>
+                </div>
+                <div class="widget-progress-container">
+                    <div class="widget-progress-bar" id="sidebarProgressBar" style="width: 0%"></div>
+                </div>
+                <div class="widget-value" id="sidebarProgressPercent">0%</div>
+            </div>
+
+            <!-- Widget: Property Inventory Stats (Only for Property) -->
+            <div id="sidebarPropertyStats" class="sidebar-widget hidden">
+                <div class="widget-header">
+                    <i class="fas fa-house-chimney"></i>
+                    <span>Gestão de Imóveis</span>
+                </div>
+
+                <!-- NEW: Search and Select in Sidebar -->
+                <div class="sidebar-search-container">
+                    <input type="text" class="sidebar-search-input" placeholder="🔍 Buscar imóvel..."
+                        onkeyup="propertyModule.filterProperties(this.value)">
+                    <select id="propertySelect" onchange="propertyModule.loadPropertyDetails(this.value)"
+                        class="sidebar-select">
+                        <option value="">Selecionar Imóvel...</option>
+                    </select>
+                </div>
+
+                <!-- NEW: Category Tabs in Sidebar -->
+                <div id="propertyCategoryFilters" class="sidebar-category-filters"></div>
+            </div>
+
+            <div class="sidebar-actions">
+                <div class="test-mode-toggle-container">
+                    <label class="test-mode-switch">
+                        <input type="checkbox" id="testModeToggle" onchange="toggleTestMode(this.checked)">
+                        <span class="test-mode-slider"></span>
+                    </label>
+                    <span class="test-mode-label">Modo de Teste</span>
+                </div>
+                <button id="btnSidebarSave" onclick="handleGlobalSave()" class="sidebar-action-btn primary">
+                    <i class="fas fa-save"></i> <span>Salvar Dados</span>
+                </button>
+                <button id="btnSidebarPDF" onclick="handleGlobalPDF()" class="sidebar-action-btn success">
+                    <i class="fas fa-file-pdf"></i> <span>Gerar PDF</span>
+                </button>
+                <button id="btnSidebarClear" onclick="handleGlobalClear()" class="sidebar-action-btn danger">
+                    <i class="fas fa-eraser"></i> <span>Limpar Formulário</span>
+                </button>
+                <button id="btnSidebarImportPDF" onclick="handleImportPDF()" class="sidebar-action-btn"
+                    style="background: linear-gradient(135deg, #6366f1, #8b5cf6); color: white;">
+                    <i class="fas fa-file-import"></i> <span>Importar PDF</span>
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- ============================================ -->
+    <!-- MODULE: DASHBOARD -->
+    <!-- ============================================ -->
+    <main id="moduleDashboard" class="main-container module-content">
+        <section class="dashboard-header glass-card">
+            <h2>📊 Painel de Controle</h2>
+            <p>Visão geral das Ordens de Serviço e Checklists</p>
+            <button class="btn btn-secondary" onclick="dashboardModule.refresh()">🔄 Atualizar</button>
+            <span id="lastUpdateText" class="dashboard-last-update">Sincronizando...</span>
+        </section>
+
+        <!-- OS Status Cards Premium -->
+        <section class="dashboard-grid-premium">
+            <div class="dashboard-card-premium status-pendente fade-in-up stagger-1" data-status="pendente">
+                <div class="card-background-shape"></div>
+                <div class="card-content-premium">
+                    <span class="card-label">OS Pendentes</span>
+                    <span class="card-value-animated" id="osPendentes" data-target="0">0</span>
+                    <span class="card-trend" id="trendPendentes"></span>
+                </div>
+                <div class="card-progress-bar">
+                    <div class="progress-fill" id="progressPendentes" style="width: 0%"></div>
+                </div>
+            </div>
+
+            <div class="dashboard-card-premium status-andamento fade-in-up stagger-2" data-status="andamento">
+                <div class="card-background-shape"></div>
+                <div class="card-content-premium">
+                    <span class="card-label">Em Andamento</span>
+                    <span class="card-value-animated" id="osAndamento" data-target="0">0</span>
+                    <span class="card-trend" id="trendAndamento"></span>
+                </div>
+                <div class="card-progress-bar">
+                    <div class="progress-fill" id="progressAndamento" style="width: 0%"></div>
+                </div>
+            </div>
+
+            <div class="dashboard-card-premium status-finalizada fade-in-up stagger-3" data-status="finalizada">
+                <div class="card-background-shape"></div>
+                <div class="card-content-premium">
+                    <span class="card-label">Finalizadas</span>
+                    <span class="card-value-animated" id="osFinalizadas" data-target="0">0</span>
+                    <span class="card-trend" id="trendFinalizadas"></span>
+                </div>
+                <div class="card-progress-bar">
+                    <div class="progress-fill" id="progressFinalizadas" style="width: 0%"></div>
+                </div>
+            </div>
+
+            <div class="dashboard-card-premium status-total fade-in-up stagger-4" data-status="total">
+                <div class="card-background-shape"></div>
+                <div class="card-content-premium">
+                    <span class="card-label">Valor Total</span>
+                    <span class="card-value-animated card-value-currency" id="valorTotal" data-target="0">R$ 0,00</span>
+                    <span class="card-trend" id="trendValor"></span>
+                </div>
+                <div class="card-progress-bar">
+                    <div class="progress-fill" id="progressValor" style="width: 100%"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Checklist Stats -->
+        <section class="dashboard-stats glass-card">
+            <h3>📋 Estatísticas de Checklists</h3>
+            <div class="stats-grid">
+                <div class="stat-item">
+                    <span class="stat-label">Hoje</span>
+                    <span class="stat-value" id="checklistsHoje">0</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-label">Este Mês</span>
+                    <span class="stat-value" id="checklistsMes">0</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-label">Este Ano</span>
+                    <span class="stat-value" id="checklistsAno">0</span>
+                </div>
+                <div class="stat-item stat-warning">
+                    <span class="stat-label">Sem OS Vinculada</span>
+                    <span class="stat-value" id="checklistsSemOS">0</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- Property Type Stats -->
+        <section class="dashboard-stats glass-card" style="grid-column: 1 / -1;">
+            <h3>🏠 Classificação Detalhada dos Imóveis</h3>
+            <div id="propertyStatsTable" class="property-stats-container">
+                <div class="skeleton-table">
+                    <div class="skeleton-row header"></div>
+                    <div class="skeleton-row"></div>
+                    <div class="skeleton-row"></div>
+                    <div class="skeleton-row"></div>
+                </div>
+            </div>
+        </section>
+
+
+
+        <!-- NOVO: Gráfico de Escopo com Filtro -->
+        <section class="dashboard-chart glass-card">
+            <div class="chart-header">
+                <h3>📊 Tipos de Escopo Executados</h3>
+                <div class="chart-filters">
+                    <button class="btn-filter active" data-period="mes"
+                        onclick="dashboardModule.changeScopePeriod('mes')">Mês</button>
+                    <button class="btn-filter" data-period="ano"
+                        onclick="dashboardModule.changeScopePeriod('ano')">Ano</button>
+                    <button class="btn-filter" data-period="total"
+                        onclick="dashboardModule.changeScopePeriod('total')">Total</button>
+                </div>
+            </div>
+            <div class="scope-chart-premium">
+                <div class="scope-stats-cards" id="scopeStatsCards">
+                    <!-- Cards serão gerados dinamicamente pelo JS -->
+                </div>
+                <div class="scope-chart-center">
+                    <canvas id="scopeChart"></canvas>
+                </div>
+            </div>
+        </section>
+
+        <!-- NOVO: Gráficos Analíticos Avançados -->
+        <section class="dashboard-analytics-grid">
+            <!-- Gráfico de Custo por m² -->
+            <div class="dashboard-chart glass-card">
+                <div class="chart-header">
+                    <h3>💰 Custo de Reforma por m²</h3>
+                    <div class="chart-info-popover" title="Baseado no Valor total da OS / Área calculada do imóvel">ℹ️
+                    </div>
+                </div>
+                <div class="analytics-chart-container">
+                    <canvas id="costPerM2Chart"></canvas>
+                </div>
+            </div>
+
+            <!-- Gráfico de Evolução da Obra -->
+            <div class="dashboard-chart glass-card">
+                <div class="chart-header">
+                    <h3>📈 Evolução das Obras em Andamento</h3>
+                    <div class="chart-info-popover" title="Progresso baseado nos itens concluídos em cada OS">ℹ️</div>
+                </div>
+                <div class="analytics-chart-container">
+                    <canvas id="renovationProgressChart"></canvas>
+                </div>
+            </div>
+        </section>
+
+        <!-- NOVO: Painel de Acompanhamento por OS (Multi-Casa) -->
+        <section class="os-tracker-section glass-card">
+            <div class="os-tracker-header">
+                <h3>🏘️ Acompanhamento de Imóveis</h3>
+            </div>
+
+            <!-- Contadores Globais (sempre visíveis) -->
+            <div class="os-global-counters"
+                style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; padding: 0 16px 16px;">
+                <div class="global-counter-card"
+                    style="background: linear-gradient(135deg, #fef3c7, #fde68a); border-radius: 12px; padding: 16px; text-align: center; border-left: 4px solid #f59e0b;">
+                    <div style="font-size: 28px; font-weight: 700; color: #92400e;" id="globalAguardando">0</div>
+                    <div
+                        style="font-size: 11px; font-weight: 600; color: #92400e; text-transform: uppercase; letter-spacing: 0.5px;">
+                        ⏳ Aguardando Reforma</div>
+                </div>
+                <div class="global-counter-card"
+                    style="background: linear-gradient(135deg, #dbeafe, #bfdbfe); border-radius: 12px; padding: 16px; text-align: center; border-left: 4px solid #3b82f6;">
+                    <div style="font-size: 28px; font-weight: 700; color: #1e40af;" id="globalEmReforma">0</div>
+                    <div
+                        style="font-size: 11px; font-weight: 600; color: #1e40af; text-transform: uppercase; letter-spacing: 0.5px;">
+                        🔧 Em Reforma</div>
+                </div>
+                <div class="global-counter-card"
+                    style="background: linear-gradient(135deg, #d1fae5, #a7f3d0); border-radius: 12px; padding: 16px; text-align: center; border-left: 4px solid #10b981;">
+                    <div style="font-size: 28px; font-weight: 700; color: #065f46;" id="globalConcluida">0</div>
+                    <div
+                        style="font-size: 11px; font-weight: 600; color: #065f46; text-transform: uppercase; letter-spacing: 0.5px;">
+                        ✅ Reforma Concluída</div>
+                </div>
+            </div>
+
+            <!-- Seletor de OS para detalhamento -->
+            <div style="padding: 0 16px 8px;">
+                <p style="font-size: 12px; color: #94a3b8; margin: 0 0 8px;">Selecione uma OS para ver detalhes por
+                    imóvel:</p>
+            </div>
+            <div class="os-tracker-header" style="padding-top: 0;">
+                <div class="os-tracker-controls">
+                    <select id="osTrackerSelect" class="os-tracker-select"
+                        onchange="dashboardModule.loadOSTracker(this.value)">
+                        <option value="">Selecione uma OS...</option>
+                    </select>
+                    <button class="btn-icon-refresh" onclick="dashboardModule.refreshOSTracker()" title="Atualizar">
+                        <i class="fas fa-sync-alt"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Resumo da OS Selecionada -->
+            <div id="osTrackerSummary" class="os-tracker-summary hidden">
+                <div class="summary-item">
+                    <span class="summary-icon">🏠</span>
+                    <span class="summary-label">Imóveis</span>
+                    <span class="summary-value" id="osSummaryCasas">0</span>
+                </div>
+                <div class="summary-item">
+                    <span class="summary-icon">📊</span>
+                    <span class="summary-label">Progresso Médio</span>
+                    <span class="summary-value" id="osSummaryProgress">0%</span>
+                </div>
+                <div class="summary-item">
+                    <span class="summary-icon">✅</span>
+                    <span class="summary-label">Concluídas</span>
+                    <span class="summary-value" id="osSummaryConcluidas">0</span>
+                </div>
+                <div class="summary-item">
+                    <span class="summary-icon">📅</span>
+                    <span class="summary-label">Dias em Obra</span>
+                    <span class="summary-value" id="osSummaryDias">0</span>
+                </div>
+            </div>
+
+            <!-- Grid de Cards das Casas -->
+            <div id="osTrackerGrid" class="os-tracker-grid">
+                <div class="os-tracker-empty">
+                    <i class="fas fa-house-chimney-window"></i>
+                    <p>Selecione uma OS para ver os imóveis em reforma</p>
+                </div>
+            </div>
+        </section>
+
+
+
+        <!-- Checklist History Premium -->
+        <section class="dashboard-table glass-card history-premium-section">
+            <div class="history-header-premium">
+                <h3>📂 Histórico de Checklists por Endereço</h3>
+                <button id="toggleHistoryBtn" class="btn-icon-toggle" title="Minimizar/Expandir">
+                    <span class="toggle-icon">➖</span>
+                </button>
+            </div>
+            <div id="historyContentWrapper">
+                <div class="search-box-premium">
+                    <div class="searchable-select-container" style="flex: 1;">
+                        <input type="text" class="select-search-input" placeholder="🔍 Buscar endereço no histórico..."
+                            onkeyup="dashboardModule.filterHistoryAddresses(this.value)">
+                        <select id="searchAddressHistory">
+                            <option value="">Selecione um endereço...</option>
+                        </select>
+                    </div>
+                    <button class="btn btn-primary btn-small" onclick="dashboardModule.searchHistoryByAddress()">
+                        🔍 Ver Histórico
+                    </button>
+                </div>
+
+                <!-- Container do Histórico Premium -->
+                <div id="historyPremiumContainer" class="hidden">
+                    <!-- Alertas Inteligentes -->
+                    <div id="historyAlerts"></div>
+
+                    <!-- Estatísticas do Imóvel -->
+                    <div id="propertyStats"></div>
+
+                    <!-- Filtros Avançados -->
+                    <div class="history-filters-premium hidden" id="historyFilters">
+                        <div class="filter-group">
+                            <label>Período</label>
+                            <select id="periodFilter" onchange="dashboardModule.filterHistory()">
+                                <option value="all">Todos</option>
+                                <option value="30">Últimos 30 dias</option>
+                                <option value="90">Últimos 3 meses</option>
+                                <option value="180">Últimos 6 meses</option>
+                                <option value="365">Último ano</option>
+                            </select>
+                        </div>
+
+                        <div class="filter-group">
+                            <label>Status</label>
+                            <select id="statusFilter" onchange="dashboardModule.filterHistory()">
+                                <option value="all">Todos</option>
+                                <option value="approved">✅ Aprovados</option>
+                                <option value="warning">⚠️ Com Alertas</option>
+                                <option value="critical">🔧 Críticos</option>
+                            </select>
+                        </div>
+
+                        <button class="btn-reset-filters" onclick="dashboardModule.resetHistoryFilters()">
+                            🔄 Limpar Filtros
+                        </button>
+                    </div>
+
+                    <!-- Timeline Visual -->
+                    <div id="historyTimeline"></div>
+                </div>
+            </div> <!-- Fim historyContentWrapper -->
+        </section>
+
+        <section class="dashboard-list glass-card">
+            <h3>📅 Checklists Aguardando OS</h3>
+            <div id="progressoReformaList" class="os-list">
+                <!-- Populada via JS -->
+                <p class="empty-msg">Nenhuma reforma programada encontrada.</p>
+            </div>
+        </section>
+
+        <!-- Cost by Property Table -->
+        <section class="dashboard-table glass-card stats-card-premium">
+            <h3 class="section-title">💰 Custo por Modelo do Imóvel</h3>
+            <div class="table-container">
+                <table id="custoImovelTable">
+                    <thead>
+                        <tr>
+                            <th>EMPRESA / RESPONSÁVEL</th>
+                            <th>QTD OS</th>
+                            <th>INVESTIMENTO TOTAL</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <!-- Data will be populated by JS -->
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- Spending by Property Class Chart -->
+        <section class="dashboard-chart glass-card">
+            <h3>📊 Gastos por Local do Imóvel</h3>
+            <div class="chart-container" style="position: relative; height:200px; width:100%">
+                <canvas id="spendingChart"></canvas>
+            </div>
+        </section>
+
+        <!-- Recent OS List -->
+        <section class="dashboard-list glass-card">
+            <div class="section-header-with-filters">
+                <h3>📂 Últimas Ordens de Serviço</h3>
+                <div class="os-filters-premium">
+                    <button class="filter-btn active" data-filter="all" onclick="dashboardModule.filterOSList('all')">
+                        Todas
+                    </button>
+                    <button class="filter-btn" data-filter="pendente"
+                        onclick="dashboardModule.filterOSList('pendente')">
+                        📋 Pendentes
+                    </button>
+                    <button class="filter-btn" data-filter="andamento"
+                        onclick="dashboardModule.filterOSList('andamento')">
+                        🔧 Em Andamento
+                    </button>
+                    <button class="filter-btn" data-filter="finalizada"
+                        onclick="dashboardModule.filterOSList('finalizada')">
+                        ✅ Finalizadas
+                    </button>
+                </div>
+            </div>
+            <div id="recentOSList" class="os-list">
+                <!-- Populated by JavaScript -->
+            </div>
+        </section>
+    </main>
+
+    <!-- ============================================ -->
+    <!-- MODULE: PROPERTY IDENTITY (CRM) -->
+    <!-- ============================================ -->
+    <main id="moduleProperty" class="main-container module-content">
+        <!-- NOVO: Mapa Visual de Imóveis (Ícones Coloridos) -->
+        <section class="property-visual-map glass-card">
+            <h3 class="section-title">📍 Mapa Visual</h3>
+            <div id="propertyIconGrid" class="property-icon-grid">
+                <!-- Populada via JS -->
+                <p class="empty-msg">Carregando mapa de imóveis...</p>
+            </div>
+            <div class="map-legend">
+                <span class="legend-item"><span class="dot verde"></span> Ocupado</span>
+                <span class="legend-item"><span class="dot vermelho"></span> Desocupado</span>
+                <span class="legend-item"><span class="dot amarelo"></span> Aguardando Reforma</span>
+                <span class="legend-item"><span class="dot azul"></span> Em Reforma</span>
+                <span class="legend-item"><span class="dot preto"></span> Jurídico</span>
+                <span class="legend-item"><span class="dot marrom"></span> Afastado</span>
+            </div>
+        </section>
+
+        <!-- Detalhes do Imóvel (Escondido até selecionar) -->
+        <div id="propertyDetailsContainer" class="hidden">
+            <div class="property-grid-premium">
+                <!-- Coluna: Informações Básicas -->
+                <section class="property-card glass-card">
+                    <h3>📋 Informações Básicas</h3>
+                    <div class="property-info-list" id="basicInfoList">
+                        <!-- Preenchido via JS -->
+                    </div>
+                    <button class="btn btn-primary btn-full mt-10" onclick="propertyModule.enableEditing()">
+                        📝 Editar Cadastro
+                    </button>
+                </section>
+
+                <!-- Coluna: Financeiro e Status -->
+                <section class="property-card glass-card">
+                    <h3>💰 Status e Financeiro</h3>
+                    <div class="status-badge-container" id="propertyStatusBadge">
+                        <!-- Badge Dinâmico -->
+                    </div>
+                    <div class="property-info-list mt-10" id="financialInfoList">
+                        <!-- Preenchido via JS -->
+                    </div>
+                    <div class="action-grid mt-10">
+                        <button class="btn btn-status btn-vago" onclick="propertyModule.changeStatus('DESOCUPADO')">🔓
+                            Desocupado</button>
+                        <button class="btn btn-status btn-ocupado" onclick="propertyModule.changeStatus('OCUPADO')">🔒
+                            Ocupado</button>
+                        <button class="btn btn-status btn-aguardando"
+                            onclick="propertyModule.changeStatus('AGUARDANDO REFORMA')">⏳ Aguardando</button>
+                        <button class="btn btn-status btn-reforma" onclick="propertyModule.changeStatus('REFORMA')">🛠️
+                            Reforma</button>
+                        <button class="btn btn-status btn-juridico" onclick="propertyModule.changeStatus('JURIDICO')">⚖️
+                            Jurídico</button>
+                        <button class="btn btn-status btn-afastado" onclick="propertyModule.changeStatus('AFASTADO')">🚪
+                            Afastado</button>
+                    </div>
+                </section>
+
+                <!-- Linha Inteira: Histórico e Linha do Tempo -->
+                <section class="property-card glass-card full-width">
+                    <h3>📂 Linha do Tempo do Imóvel</h3>
+                    <div class="timeline-container" id="propertyTimeline">
+                        <!-- Preenchido via JS -->
+                    </div>
+                </section>
+            </div>
+        </div>
+
+        <div id="propertyPlaceholder" class="empty-msg-container glass-card">
+            <div class="empty-icon"><i class="fas fa-house-chimney"></i></div>
+            <p>Selecione um imóvel no topo para visualizar ou editar as informações completas.</p>
+        </div>
+    </main>
+
+    <!-- ============================================ -->
+    <!-- MODULE: CHECKLIST -->
+    <!-- ============================================ -->
+    <main id="moduleChecklist" class="main-container module-content active">
+        <!-- Info Section -->
+        <section class="info-section glass-card">
+            <div class="info-grid">
+                <div class="info-field">
+                    <label for="numeroChecklist">Nº do Checklist</label>
+                    <input type="text" id="numeroChecklist" class="readonly-field" readonly value="CL2025000">
+                </div>
+                <div class="info-field">
+                    <label for="complemento">Localização (Complemento)</label>
+                    <div class="searchable-select-container">
+                        <input type="text" class="select-search-input" placeholder="🔍 Buscar endereço..."
+                            onkeyup="filterChecklistAddresses(this.value)">
+                        <select id="complemento" required>
+                            <option value="">Carregando endereços...</option>
+                        </select>
+                        <input type="text" id="complementoCustom" placeholder="🏠 Digite o endereço completo..." style="display: none; margin-top: 10px; width: 100%; padding: 12px; border: 2px solid #f59e0b; border-radius: 10px; background: #fffbeb;" class="dynamic-custom-input">
+                    </div>
+                </div>
+                <div class="info-field">
+                    <label for="modelo">Modelo de Imóvel</label>
+                    <select id="modelo" required>
+                        <option value="">Selecione...</option>
+                        <option value="MILÃO">MILÃO</option>
+                        <option value="VERONA">VERONA</option>
+                        <option value="NÁPOLES">NÁPOLES</option>
+                        <option value="NÁPOLES PLUS">NÁPOLES PLUS</option>
+                        <option value="APARTAMENTOS">APARTAMENTOS</option>
+                        <option value="IMPERIAL">IMPERIAL</option>
+                        <option value="__outros__">✏️ Outros — Escolher Opc.</option>
+                    </select>
+                    <input type="text" id="modeloCustom" placeholder="🏠 Digite o modelo do imóvel..." style="display: none; margin-top: 10px; width: 100%; padding: 12px; border: 2px solid #f59e0b; border-radius: 10px; background: #fffbeb;" class="dynamic-custom-input">
+                </div>
+                <div class="info-field">
+                    <label for="tipoEscopo">Tipo de Escopo</label>
+                    <select id="tipoEscopo">
+                        <option value="REFORMA COMPLETA">Reforma Completa</option>
+                        <option value="ESCOPO REDUZIDO">Escopo Reduzido</option>
+                        <option value="MANUTENÇÃO">Manutenção</option>
+                        <option value="__outros__">✏️ Outros / Personalizado</option>
+                    </select>
+                    <input type="text" id="tipoEscopoCustom" placeholder="📋 Digite o tipo de escopo..." style="display: none; margin-top: 10px; width: 100%; padding: 12px; border: 2px solid #f59e0b; border-radius: 10px; background: #fffbeb;" class="dynamic-custom-input">
+                </div>
+                <div class="info-field">
+                    <label for="dataInspecao">Data da Inspeção</label>
+                    <input type="date" id="dataInspecao" required>
+                </div>
+                <div class="info-field">
+                    <label for="tipoRelatorioFotos">Relatório de Fotos</label>
+                    <select id="tipoRelatorioFotos">
+                        <option value="AMBOS">Antes e Depois</option>
+                        <option value="ANTES">Apenas Antes</option>
+                        <option value="DEPOIS">Apenas Depois</option>
+                    </select>
+                </div>
+            </div>
+        </section>
+
+
+        <!-- Checklist Tabs -->
+        <section class="tabs-container glass-card">
+            <div class="tabs-header">
+                <button class="tab-btn active" data-tab="externa">Área Externa</button>
+                <button class="tab-btn" data-tab="telhado">Telhado</button>
+                <button class="tab-btn" data-tab="sala">Sala</button>
+                <button class="tab-btn" data-tab="cozinha">Cozinha</button>
+                <button class="tab-btn" data-tab="banheiros">Banheiros</button>
+                <button class="tab-btn" data-tab="quartos">Quartos</button>
+                <button class="tab-btn" data-tab="geral">Área Geral</button>
+                <button class="tab-btn" data-tab="anotacoes">Anotações</button>
+            </div>
+
+            <!-- Tab Contents -->
+            <div id="checklistContent" class="tab-content">
+                <!-- Content will be generated by JavaScript -->
+            </div>
+        </section>
+
+        <!-- Observations -->
+        <section class="observations-section glass-card">
+            <h3>📍 Observações / Comentários</h3>
+            <textarea id="observacoes" placeholder="Digite suas observações aqui..." rows="4"></textarea>
+        </section>
+
+        <!-- Signatures -->
+        <section class="signatures-section glass-card">
+            <h3>📝 Assinaturas dos Envolvidos</h3>
+            <div class="signatures-grid">
+                <div class="signature-box full-width">
+                    <label>Assinatura de Fiscal/Vale</label>
+                    <canvas id="signatureInspetor" class="signature-canvas"></canvas>
+                    <div class="signature-actions">
+                        <input type="text" id="nomeInspetor" placeholder="Nome do Fiscal">
+                        <button type="button" class="btn-clear-sig" onclick="clearSignature('Inspetor')">
+                            🗑️ Limpar
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Floating Section Navigation Removed for Productivity -->
+
+        <!-- Floating Section Navigation Removed for Productivity -->
+    </main>
+
+    <!-- ============================================ -->
+    <!-- MODULE: ORDEM DE SERVIÇO -->
+    <!-- ============================================ -->
+    <main id="moduleOS" class="main-container module-content">
+        <!-- Search OS Section -->
+        <section class="search-os-section glass-card">
+            <h3>🔍 Gerenciar OS Existente</h3>
+            <div class="search-box">
+                <input type="text" id="searchInputOS" placeholder="Digite o Nº da OS (Ex: 202601001)">
+                <button class="btn btn-secondary" onclick="osModule.searchOS()">Buscar</button>
+            </div>
+            <div id="searchResultOS" class="search-result hidden">
+                <p>Editando OS: <b id="editingOSLabel">-</b></p>
+                <button class="btn btn-clear-sig btn-small" onclick="osModule.clearForm()">❌ Cancelar Edição</button>
+            </div>
+
+        </section>
+
+        <!-- OS Form Content (generated by JavaScript) -->
+        <div id="osFormContent">
+            <!-- Will be populated by osModule.renderForm() -->
+        </div>
+
+        <!-- OS Signatures -->
+        <section class="signatures-section glass-card">
+            <h3>📝 Assinaturas</h3>
+            <div class="signatures-grid">
+                <div class="signature-box">
+                    <label>Assinatura de Fiscal/Vale</label>
+                    <canvas id="signatureOSSolicitante" class="signature-canvas"></canvas>
+                    <div class="signature-actions">
+                        <input type="text" id="nomeSolicitante" placeholder="Nome do Fiscal">
+                        <button type="button" class="btn-clear-sig" onclick="clearOSSignature('solicitante')">
+                            🗑️ Limpar
+                        </button>
+                    </div>
+                </div>
+                <div class="signature-box">
+                    <label>Assinatura do Executante</label>
+                    <canvas id="signatureOSExecutante" class="signature-canvas"></canvas>
+                    <div class="signature-actions">
+                        <input type="text" id="nomeExecutante" placeholder="Nome do executante">
+                        <button type="button" class="btn-clear-sig" onclick="clearOSSignature('executante')">
+                            🗑️ Limpar
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- ============================================ -->
+    <!-- MODULE: FINALIZAÇÃO -->
+    <!-- ============================================ -->
+    <main id="moduleFinalizacao" class="main-container module-content">
+        <!-- Section: Header/Title -->
+        <section class="os-header-premium glass-card">
+            <div class="os-header-badges">
+                <div class="badge badge-primary">NOVO</div>
+                <div class="badge badge-info">VALE S11D</div>
+            </div>
+            <div class="os-header-main">
+                <div class="os-header-icon">📑</div>
+                <div class="os-header-titles">
+                    <h2>Formulário de Finalização de Obras</h2>
+                    <p>Formalização da conclusão das obras junto ao cliente</p>
+                </div>
+            </div>
+
+            <table class="fin-header-table">
+                <tr>
+                    <td colspan="2"><span class="fin-header-label">Diretoria Emitente:</span> Diretoria de Serviços
+                        Operacionais Norte</td>
+                </tr>
+                <tr>
+                    <td colspan="2"><span class="fin-header-label">Responsável Técnico:</span> Lucas de Paiva Romeiro /
+                        Matrícula: 01526542 // Área: Infraestrutura Corporativa</td>
+                </tr>
+                <tr>
+                    <td><span class="fin-header-label">Público Alvo:</span> Coordenação de Arquitetura</td>
+                    <td><span class="fin-header-label">Necessidade de Treinamento:</span> ( ) SIM ( X ) NÃO</td>
+                </tr>
+            </table>
+
+            <div class="os-search-bar">
+                <div class="search-input-wrapper">
+                    <i class="fas fa-search"></i>
+                    <select id="selectOSFinalizacao" class="search-select-premium"
+                        onchange="finalizacaoModule.loadOSData(this.value)">
+                        <option value="">Selecione uma OS para vincular...</option>
+                    </select>
+                </div>
+                <button class="btn btn-secondary" onclick="finalizacaoModule.loadAvailableOS()">🔄 Recarregar</button>
+            </div>
+        </section>
+
+        <!-- Form Content -->
+        <div id="finalizacaoFormContent">
+            <!-- Identification -->
+            <section class="os-section-accordion active">
+                <div class="accordion-header">
+                    <span class="accordion-icon">🏗️</span>
+                    <h3>Identificação da Obra</h3>
+                </div>
+                <div class="accordion-content" style="display: block;">
+                    <div class="accordion-body">
+                        <div class="os-fields-grid">
+                            <div class="os-field"><label>Site</label><input type="text" id="finSite" readonly
+                                    class="readonly-field"></div>
+                            <div class="os-field"><label>Localidade</label><input type="text" id="finLocalidade"
+                                    readonly class="readonly-field"></div>
+                            <div class="os-field full-width"><label>Nome da Obra</label><input type="text"
+                                    id="finNomeObra"></div>
+                            <div class="os-field"><label>Cliente (Vale)</label><input type="text" id="finCliente"></div>
+                            <div class="os-field"><label>Empresa (Contratada)</label><input type="text" id="finEmpresa"
+                                    readonly class="readonly-field"></div>
+                            <div class="os-field"><label>Data de Início</label><input type="date" id="finDataInicio">
+                            </div>
+                            <div class="os-field"><label>Data de Término</label><input type="date" id="finDataTermino">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Scope -->
+            <section class="os-section-accordion active">
+                <div class="accordion-header">
+                    <span class="accordion-icon">🎯</span>
+                    <h3>Escopo da Obra</h3>
+                </div>
+                <div class="accordion-content" style="display: block;">
+                    <div class="accordion-body">
+                        <div class="os-field full-width">
+                            <textarea id="finEscopo" rows="6" placeholder="Resumo do escopo executado..."></textarea>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- General Info -->
+            <section class="os-section-accordion active">
+                <div class="accordion-header">
+                    <span class="accordion-icon">ℹ️</span>
+                    <h3>Informações Gerais</h3>
+                </div>
+                <div class="accordion-content" style="display: block;">
+                    <div class="accordion-body">
+                        <div class="checkbox-grid-premium">
+                            <label class="checkbox-premium">
+                                <input type="checkbox" id="finAcessibilidade">
+                                <span class="checkbox-box"></span>
+                                <span class="checkbox-label">Obra teve adequação à acessibilidade?</span>
+                            </label>
+                            <label class="checkbox-premium">
+                                <input type="checkbox" id="finGuiaArquitetura">
+                                <span class="checkbox-box"></span>
+                                <span class="checkbox-label">Obra feita de acordo com o Guia de Arquitetura?</span>
+                            </label>
+                            <label class="checkbox-premium">
+                                <input type="checkbox" id="finSemIncidentes">
+                                <span class="checkbox-box"></span>
+                                <span class="checkbox-label">SEM INCIDENTES registrados durante a obra?</span>
+                            </label>
+                        </div>
+                        <div class="os-field full-width" style="margin-top: 1.5rem;">
+                            <label>Observações Adicionais</label>
+                            <textarea id="finObservacoes" rows="3"></textarea>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Photos -->
+            <section class="os-section-accordion active">
+                <div class="accordion-header">
+                    <span class="accordion-icon">📸</span>
+                    <h3>Fotos da Obra Finalizada</h3>
+                </div>
+                <div class="accordion-content" style="display: block;">
+                    <div class="accordion-body">
+                        <div class="photo-upload-container-premium">
+                            <input type="file" id="finPhotoUpload" multiple accept="image/*" class="hidden">
+                            <label for="finPhotoUpload" class="btn btn-primary photo-upload-btn">
+                                <i class="fas fa-camera"></i> Adicionar Fotos
+                            </label>
+                        </div>
+                        <div id="finPhotosGrid" class="photos-grid-premium">
+                            <!-- Photos with Local fields will be added here -->
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Signatures -->
+            <section class="signatures-section glass-card">
+                <h3>📝 Assinaturas de Formalização</h3>
+                <p class="section-subtitle">Formalização da entrega técnica da obra</p>
+                <div class="signatures-grid">
+                    <div class="signature-box">
+                        <label>Contratada (Executora)</label>
+                        <canvas id="sigFinContratada" class="signature-canvas"></canvas>
+                        <div class="signature-actions">
+                            <input type="text" id="nomeFinContratada" placeholder="Nome do Responsável">
+                            <button type="button" class="btn-clear-sig"
+                                onclick="finalizacaoModule.clearSignature('contratada')">
+                                🗑️ Limpar
+                            </button>
+                        </div>
+                    </div>
+                    <div class="signature-box">
+                        <label>Fiscal Vale / Gerenciadora</label>
+                        <canvas id="sigFinFiscal" class="signature-canvas"></canvas>
+                        <div class="signature-actions">
+                            <input type="text" id="nomeFinFiscal" placeholder="Nome do Fiscal">
+                            <button type="button" class="btn-clear-sig"
+                                onclick="finalizacaoModule.clearSignature('fiscal')">
+                                🗑️ Limpar
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </div>
+
+        <!-- Footer -->
+        <footer class="footer">
+            <p>Serviços Operacionais Serra Sul © 2026</p>
+            <p>Segurança, Produtividade e Bem Estar</p>
+        </footer>
+
+        <!-- Install PWA Banner -->
+        <div id="installBanner" class="install-banner hidden">
+            <p>📱 Instale o app no seu dispositivo!</p>
+            <button id="btnInstall" class="btn btn-install">Instalar</button>
+            <button id="btnDismiss" class="btn-dismiss">✖</button>
+        </div>
+
+        <!-- Scripts -->
+        <script defer src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+        <script defer src="https://cdn.jsdelivr.net/npm/signature_pad@4.1.7/dist/signature_pad.umd.min.js"></script>
+        <script defer src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+        <script defer src="js/core.js?v=26"></script>
+        <script defer src="js/db.js?v=25"></script>
+        <script defer src="js/checklist-data.js?v=25"></script>
+        <script defer src="js/google-sheets.js?v=25"></script>
+        <script defer src="js/signature.js?v=25"></script>
+        <script defer src="js/pdf-generator.js?v=25"></script>
+        <script defer src="js/os-data.js?v=25"></script>
+        <script defer src="js/os-module.js?v=25"></script>
+        <script defer src="js/os-pdf.js?v=25"></script>
+        <script defer src="js/dashboard-module.js?v=25"></script>
+        <script defer src="js/property-module.js?v=25"></script>
+        <script defer src="js/property-pdf.js?v=25"></script>
+        <script defer src="js/finalizacao-module.js?v=25"></script>
+        <script defer src="js/finalizacao-pdf.js?v=25"></script>
+        <script defer src="js/pdf-import.js?v=25"></script>
+        <script defer src="js/app.js?v=25"></script>
+        <!-- Backdrop for Mobile Tool Sheet -->
+        <div id="mobileBackdrop" class="mobile-backdrop" onclick="toggleMobileTools()"></div>
+        <!-- Floating Back to Top Button -->
+        <button id="backToTop" class="back-to-top" onclick="scrollToTop()" title="Voltar ao Topo">
+            <i class="fas fa-arrow-up"></i>
+        </button>
+</body>
+
+</html>
