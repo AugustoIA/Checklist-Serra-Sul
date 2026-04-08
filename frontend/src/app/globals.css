@@ -3,101 +3,174 @@
 @tailwind utilities;
 
 :root {
-  --background: #f8fafc;
-  --foreground: #0f172a;
-}
+  /* ── Paleta Oficial Vale S.A. ──────────────────────────────────────── */
+  --brand-green:        #007E7A;  /* Verde-Vale Pantone 328 — Ação primária */
+  --brand-green-hover:  #006460;  /* Verde-Vale hover */
+  --brand-green-subtle: rgba(0, 126, 122, 0.10); /* Verde-Vale 10% opacity */
+  --vale-gold:          #ECB11F;  /* Amarelo-Vale Pantone 124 — Destaque */
+  --vale-gold-subtle:   rgba(236, 177, 31, 0.12);
+  --vale-gray:          #919191;  /* Cinza-Vale Cool Gray 9 — Neutro */
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0f172a;
-    --foreground: #f8fafc;
-  }
+  /* ── Superfícies (Apple Light System) ──────────────────────────── */
+  --bg-primary:   #FFFFFF;
+  --bg-secondary: #F2F2F7;
+  --bg-tertiary:  #F8FAFC;
+
+  /* ── Bordas ──────────────────────────────────────────────── */
+  --border-light:  #E5E5EA;
+  --border-medium: #D1D1D6;
+
+  /* ── Tipografia ──────────────────────────────────────────── */
+  --text-primary:   #1C1C1E;
+  --text-secondary: #8E8E93;
+  --text-tertiary:  #AEAEB2;
+
+  /* ── Acentos iOS ───────────────────────────────────────── */
+  --ios-blue:   #007AFF;
+  --ios-orange: #FF9500;
+  --ios-red:    #FF3B30;
+  --ios-yellow: #FFCC00;
+
+  /* ── Espaçamento (Base 4px) ───────────────────────────────── */
+  --space-1: 4px;  --space-2: 8px;  --space-3: 12px;
+  --space-4: 16px; --space-5: 20px; --space-6: 24px;
+
+  /* ── Raios ───────────────────────────────────────────────── */
+  --radius-sm: 8px; --radius-md: 12px;
+  --radius-lg: 16px; --radius-xl: 20px;
 }
 
 body {
-  color: var(--foreground);
-  background: var(--background);
+  color: var(--text-primary);
+  background: var(--bg-secondary);
+  font-family: var(--font-inter), 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  letter-spacing: -0.011em;
 }
 
-/* Custom Scrollbar */
-.custom-scrollbar::-webkit-scrollbar {
-  width: 6px;
-  height: 6px;
+/* =============================================
+   COMPONENTES UNIFICADOS — Sistema Serra Sul
+   ============================================= */
+@layer components {
+
+  .card {
+    @apply bg-white border border-gray-200/60 rounded-2xl shadow-sm;
+    padding: var(--space-5);
+  }
+
+  .card-ios {
+    @apply bg-[#F2F2F7] border border-gray-200/40 rounded-2xl shadow-sm;
+    padding: var(--space-5);
+  }
+
+  .card-header {
+    @apply flex items-center gap-3 pb-4 mb-4 border-b border-gray-100;
+  }
+
+  .card-header-icon {
+    @apply p-2 bg-white rounded-xl shadow-sm border border-gray-100 flex items-center justify-center;
+  }
+
+  /* — Botões com Verde-Vale — */
+  .btn-primary {
+    @apply inline-flex items-center justify-center gap-2 px-4 py-2.5 bg-[#007E7A] hover:bg-[#006460] text-white text-[13px] font-bold rounded-xl transition-all active:scale-95 shadow-sm;
+  }
+
+  .btn-secondary {
+    @apply inline-flex items-center justify-center gap-2 px-4 py-2.5 bg-white hover:bg-gray-50 text-gray-700 text-[13px] font-semibold border border-gray-200 rounded-xl transition-all active:scale-95 shadow-sm;
+  }
+
+  .btn-danger {
+    @apply inline-flex items-center justify-center gap-2 px-4 py-2.5 bg-[#FF3B30]/10 hover:bg-[#FF3B30]/20 text-[#FF3B30] text-[13px] font-semibold rounded-xl transition-all;
+  }
+
+  /* — Input com foco Verde-Vale — */
+  .input {
+    @apply w-full bg-white border border-gray-200 rounded-xl px-4 py-2.5 text-[14px] font-medium text-gray-900 placeholder:text-[#8E8E93] outline-none focus:border-[#007E7A] focus:ring-2 focus:ring-[#007E7A]/15 transition-all;
+  }
+
+  .label {
+    @apply block text-[12px] font-bold text-[#8E8E93] uppercase tracking-wider mb-1.5;
+  }
+
+  .table-base {
+    @apply w-full border-collapse text-[13px];
+  }
+
+  .badge {
+    @apply inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold border;
+  }
+
+  /* — Badge Verde-Vale — */
+  .badge-green { @apply badge text-white border-transparent; background: #007E7A; }
+  .badge-amber { @apply badge bg-amber-50 text-amber-700 border-amber-200; }
+  .badge-red   { @apply badge bg-red-50 text-red-700 border-red-200; }
+  .badge-blue  { @apply badge bg-blue-50 text-blue-700 border-blue-200; }
+  .badge-gray  { @apply badge bg-gray-50 text-gray-500 border-gray-200; }
+
+  .stat-card {
+    @apply bg-white border border-gray-200/60 rounded-2xl p-4 flex items-center gap-4 shadow-sm hover:shadow-md transition-all;
+  }
+
+  .stat-card-icon {
+    @apply p-3 rounded-xl flex items-center justify-center shrink-0;
+  }
+
+  .segment-control {
+    @apply flex bg-[#F2F2F7] p-1 rounded-xl gap-1;
+  }
+
+  .segment-btn {
+    @apply flex-1 py-1.5 px-3 rounded-lg text-[12px] font-semibold transition-all text-[#8E8E93] hover:text-gray-900;
+  }
+
+  .segment-btn-active {
+    @apply flex-1 py-1.5 px-3 rounded-lg text-[12px] font-semibold transition-all bg-white text-gray-900 shadow-sm;
+  }
+
+  .page-header {
+    @apply flex flex-col md:flex-row md:items-center justify-between gap-4 bg-white px-5 py-4 border border-gray-200/60 rounded-2xl shadow-sm;
+  }
+
+  /* Compatibilidade retroativa — classes legadas */
+  .card-enterprise {
+    @apply bg-white border border-gray-200/60 rounded-2xl shadow-sm;
+    padding: var(--space-5);
+  }
+  .input-enterprise { @apply input; }
+  .label-enterprise { @apply label; }
+  .btn-enterprise   { @apply btn-primary; }
 }
 
-.custom-scrollbar::-webkit-scrollbar-track {
-  background: transparent;
+/* =============================================
+   UTILITÁRIOS GLOBAIS
+   ============================================= */
+.no-scrollbar::-webkit-scrollbar { display: none; }
+.no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+.custom-scrollbar::-webkit-scrollbar { width: 4px; height: 4px; }
+.custom-scrollbar::-webkit-scrollbar-track { background: transparent; }
+.custom-scrollbar::-webkit-scrollbar-thumb { background: #E5E5EA; border-radius: 10px; }
+.custom-scrollbar::-webkit-scrollbar-thumb:hover { background: #C7C7CC; }
+
+/* Tabela legacy — compatibilidade */
+.table-technical { @apply w-full border-collapse text-[13px]; }
+.table-technical th {
+  @apply px-5 py-3 text-[11px] font-bold text-[#8E8E93] uppercase tracking-widest text-left border-b border-gray-200;
+  background: #F2F2F7;
+}
+.table-technical td { @apply px-5 py-3.5 border-b border-gray-100 text-gray-800 font-medium; }
+
+/* Skeleton */
+@keyframes shimmer {
+  0%   { background-position: -800px 0; }
+  100% { background-position:  800px 0; }
 }
 
-.custom-scrollbar::-webkit-scrollbar-thumb {
-  background: #94a3b8; /* slate-400 */
-  border-radius: 10px;
-}
-
-.custom-scrollbar::-webkit-scrollbar-thumb:hover {
-  background: #d4af37; /* brand-gold */
-}
-
-/* Premium Animations */
-@keyframes glow {
-  0%, 100% { filter: drop-shadow(0 0 20px rgba(212, 175, 55, 0.2)); }
-  50% { filter: drop-shadow(0 0 40px rgba(212, 175, 55, 0.5)); }
-}
-
-@keyframes float {
-  0%, 100% { transform: translateY(0); }
-  50% { transform: translateY(-10px); }
-}
-
-@keyframes entrance {
-  0% { opacity: 0; transform: scale(0.8); filter: blur(20px); }
-  100% { opacity: 1; transform: scale(1); filter: blur(0); }
-}
-
-@keyframes scan {
-  0% { transform: translateY(-100%); }
-  100% { transform: translateY(100%); }
-}
-
-.animate-glow { animation: glow 4s ease-in-out infinite; }
-.animate-float { animation: float 6s ease-in-out infinite; }
-.logo-entrance { animation: entrance 1.5s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
-.scan-line { animation: scan 3s linear infinite; }
-
-/* Ultra Premium Background */
-.bg-starry-night {
-  background: radial-gradient(circle at 50% 50%, #0a0a0c 0%, #050506 100%);
-  position: relative;
-}
-
-.bg-starry-night::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background-image: 
-    radial-gradient(1px 1px at 20px 30px, #ffffff20, rgba(0,0,0,0)),
-    radial-gradient(1px 1px at 40px 70px, #ffffff15, rgba(0,0,0,0)),
-    radial-gradient(1.5px 1.5px at 100px 150px, #ffffff10, rgba(0,0,0,0));
-  background-size: 200px 200px;
-  opacity: 0.5;
-}
-
-/* Glassmorphism Hub */
-.glass-panel {
-  background: rgba(255, 255, 255, 0.02);
-  backdrop-filter: blur(20px);
-  border: 1px solid rgba(255, 255, 255, 0.05);
-  box-shadow: 0 50px 100px -20px rgba(0, 0, 0, 0.5);
-}
-
-.pulse-ring {
-  border: 1px solid rgba(212, 175, 55, 0.3);
-  position: absolute;
-  border-radius: 50%;
-  animation: ripple 4s cubic-bezier(0, 0.2, 0.8, 1) infinite;
-}
-
-@keyframes ripple {
-  0% { transform: scale(1); opacity: 0.8; }
-  100% { transform: scale(1.6); opacity: 0; }
+.skeleton-box {
+  @apply bg-gray-100 relative overflow-hidden rounded-xl;
+  background-image: linear-gradient(90deg, transparent 0%, rgba(255,255,255,0.6) 50%, transparent 100%);
+  background-size: 800px 100%;
+  animation: shimmer 1.5s infinite linear;
 }

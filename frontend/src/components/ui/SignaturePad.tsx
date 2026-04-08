@@ -115,7 +115,7 @@ export const SignaturePad = ({ onSave, onClear }: SignaturePadProps) => {
         
         {isEmpty && (
           <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none text-slate-300">
-            <span className="text-[10px] font-black uppercase tracking-[0.2em] mb-2">Assine Aqui</span>
+            <span className="text-[10px] font-bold uppercase tracking-[0.2em] mb-2">Assine Aqui</span>
             <div className="w-12 h-1 bg-slate-200 rounded-full animate-pulse" />
           </div>
         )}

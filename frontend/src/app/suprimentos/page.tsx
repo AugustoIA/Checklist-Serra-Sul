@@ -49,76 +49,65 @@ export default function SuprimentosPage() {
   const getStatusBadge = (status: string) => {
     switch (status) {
       case 'PENDENTE_COTACAO':
-        return <span className="px-3 py-1 bg-rose-50 text-rose-600 text-[10px] font-black rounded-full uppercase tracking-wider border border-rose-100 flex items-center gap-1"><AlertCircle className="w-3 h-3"/> Aguardando Compras</span>;
+        return <span className="px-3 py-1 bg-rose-50 text-rose-600 text-[10px] font-bold rounded-full uppercase tracking-wider border border-rose-100 flex items-center gap-1"><AlertCircle className="w-3 h-3"/> Aguardando Compras</span>;
       case 'EM_COTACAO':
-        return <span className="px-3 py-1 bg-blue-50 text-blue-600 text-[10px] font-black rounded-full uppercase tracking-wider border border-blue-100 flex items-center gap-1 animate-pulse"><Search className="w-3 h-3"/> Mercado Cotação</span>;
+        return <span className="px-3 py-1 bg-blue-50 text-blue-600 text-[10px] font-bold rounded-full uppercase tracking-wider border border-blue-100 flex items-center gap-1 animate-pulse"><Search className="w-3 h-3"/> Mercado Cotação</span>;
       case 'AGUARDANDO_COMPRA':
-        return <span className="px-3 py-1 bg-amber-50 text-amber-600 text-[10px] font-black rounded-full uppercase tracking-wider border border-amber-100 flex items-center gap-1"><ShoppingCart className="w-3 h-3"/> Fechar Pedido</span>;
+        return <span className="px-3 py-1 bg-amber-50 text-amber-600 text-[10px] font-bold rounded-full uppercase tracking-wider border border-amber-100 flex items-center gap-1"><ShoppingCart className="w-3 h-3"/> Fechar Pedido</span>;
       case 'ENTREGUE':
-        return <span className="px-3 py-1 bg-emerald-50 text-emerald-600 text-[10px] font-black rounded-full uppercase tracking-wider border border-emerald-100 flex items-center gap-1"><Truck className="w-3 h-3"/> Na Obra</span>;
+        return <span className="px-3 py-1 bg-emerald-50 text-emerald-600 text-[10px] font-bold rounded-full uppercase tracking-wider border border-emerald-100 flex items-center gap-1"><Truck className="w-3 h-3"/> Na Obra</span>;
       default:
-        return <span className="px-3 py-1 bg-slate-50 text-slate-500 text-[10px] font-black rounded-full uppercase tracking-wider border border-slate-100">{status}</span>;
+        return <span className="px-3 py-1 bg-slate-50 text-slate-500 text-[10px] font-bold rounded-full uppercase tracking-wider border border-slate-100">{status}</span>;
     }
   };
 
   const getUrgencyBadge = (urgencia: string) => {
-    if (urgencia === 'ALTA') return <span className="px-2 py-0.5 bg-red-100 text-red-700 text-[9px] font-black rounded uppercase">URGENTE</span>;
-    if (urgencia === 'BAIXA') return <span className="px-2 py-0.5 bg-slate-100 text-slate-500 text-[9px] font-black rounded uppercase">Baixa</span>;
-    return <span className="px-2 py-0.5 bg-blue-100 text-blue-700 text-[9px] font-black rounded uppercase">Média</span>;
+    if (urgencia === 'ALTA') return <span className="px-2 py-0.5 bg-red-100 text-red-700 text-[9px] font-bold rounded uppercase">URGENTE</span>;
+    if (urgencia === 'BAIXA') return <span className="px-2 py-0.5 bg-slate-100 text-slate-500 text-[9px] font-bold rounded uppercase">Baixa</span>;
+    return <span className="px-2 py-0.5 bg-blue-100 text-blue-700 text-[9px] font-bold rounded uppercase">Média</span>;
   };
 
   if (isLoading) {
     return (
-      <div className="space-y-8 max-w-[1600px] mx-auto pb-10 mt-6 animate-in fade-in duration-500">
-        <div className="h-48 bg-slate-100 rounded-[2.5rem] animate-pulse" />
-        <div className="grid grid-cols-1 md:grid-cols-4 gap-6"><Skeleton className="h-28 w-full rounded-3xl" /><Skeleton className="h-28 w-full rounded-3xl" /><Skeleton className="h-28 w-full rounded-3xl" /><Skeleton className="h-28 w-full rounded-3xl" /></div>
-        <Skeleton className="h-[500px] w-full rounded-3xl" />
+      <div className="space-y-6 max-w-7xl mx-auto pb-10 mt-6 animate-in fade-in duration-500">
+        <div className="h-24 bg-slate-100 rounded-sm animate-pulse" />
+        <div className="grid grid-cols-1 md:grid-cols-4 gap-4"><Skeleton className="h-20 w-full rounded-sm" /><Skeleton className="h-20 w-full rounded-sm" /><Skeleton className="h-20 w-full rounded-sm" /><Skeleton className="h-20 w-full rounded-sm" /></div>
+        <Skeleton className="h-[500px] w-full rounded-sm" />
       </div>
     );
   }
 
   const activeRequisitions = requisicoes?.filter(r => r.status !== 'ENTREGUE').length || 0;
+  const deliveryFlow = Math.round(((requisicoes?.length || 0) - activeRequisitions) / (requisicoes?.length || 1) * 100);
 
   return (
-    <div className="space-y-8 max-w-[1600px] mx-auto pb-10 animate-in fade-in duration-700">
+    <div className="space-y-6 max-w-7xl mx-auto pb-10 animate-in fade-in duration-700 mt-6">
       
-      {/* EXTREME BI HEADER: SUPRIMENTOS */}
-      <div className="bg-slate-900 rounded-[2.5rem] p-8 md:p-10 shadow-2xl relative overflow-hidden border border-slate-800">
-        <div className="absolute top-0 right-0 w-1/3 h-full bg-gradient-to-l from-brand-gold/10 to-transparent pointer-events-none" />
-        <div className="relative z-10 flex flex-col xl:flex-row xl:items-center justify-between gap-8">
-          <div className="space-y-2">
-            <div className="flex items-center gap-3">
-              <div className="p-3 bg-brand-gold rounded-2xl shadow-lg shadow-brand-gold/20">
-                <ShoppingCart className="w-6 h-6 text-slate-900" />
-              </div>
-              <div>
-                <h1 className="text-3xl md:text-4xl font-black text-white tracking-tight italic">Fluxo de <span className="text-brand-gold">Suprimentos</span></h1>
-                <p className="text-slate-400 text-sm font-bold uppercase tracking-[0.3em]">Gestão de Compras & Logística Serra Sul</p>
-              </div>
+      {/* Header */}
+      <div className="page-header">
+        <div className="space-y-1">
+          <h1 className="text-[17px] font-bold text-gray-900 tracking-tight flex items-center gap-2.5">
+            <ShoppingCart className="w-5 h-5 text-[#10B981]" />
+            Suprimentos
+          </h1>
+          <p className="text-[12px] font-medium text-[#8E8E93]">Gestão financeira e logística de compras</p>
+        </div>
+
+        <div className="flex flex-col md:flex-row md:items-center gap-4">
+          <div className="flex flex-col gap-1.5 min-w-[160px]">
+            <div className="flex justify-between items-center text-[11px] font-semibold text-[#8E8E93]">
+              <span>Taxa de entrega</span>
+              <span className="text-[#10B981] font-bold">{deliveryFlow}%</span>
+            </div>
+            <div className="h-1.5 bg-gray-100 rounded-full overflow-hidden">
+              <div className="h-full bg-[#10B981] transition-all duration-700" style={{ width: `${deliveryFlow}%` }} />
             </div>
           </div>
-
-          <div className="flex flex-col items-end gap-1">
-             <div className="text-[10px] font-black text-brand-gold uppercase tracking-[0.3em]">Vazão de Entregas</div>
-             <div className="flex items-center gap-4">
-                <div className="w-48 h-3 bg-slate-800 rounded-full overflow-hidden border border-slate-700">
-                   <div 
-                      className="h-full bg-brand-gold shadow-[0_0_15px_rgba(212,175,55,0.5)] transition-all duration-1000" 
-                      style={{ width: `${Math.round(((requisicoes?.length || 0) - activeRequisitions) / (requisicoes?.length || 1) * 100)}%` }} 
-                   />
-                </div>
-                <span className="text-3xl font-black text-white italic">{Math.round(((requisicoes?.length || 0) - activeRequisitions) / (requisicoes?.length || 1) * 100)}%</span>
-             </div>
-          </div>
-
-          <div className="flex flex-wrap items-center gap-3">
-            <button className="flex items-center gap-2 px-6 py-4 bg-white/5 border border-white/10 text-white rounded-2xl font-black text-xs uppercase tracking-widest hover:bg-white/10 transition-all">
-              <Download className="w-4 h-4 text-emerald-500" /> Exportar BI
+          <div className="flex items-center gap-2">
+            <button className="btn-secondary text-[12px] px-3 py-2">
+              <Download className="w-4 h-4" /> BI
             </button>
-            <Link
-              href="/suprimentos/novo"
-              className="flex items-center gap-2 px-6 py-4 bg-brand-gold text-slate-900 rounded-2xl font-black text-xs uppercase tracking-widest hover:scale-105 active:scale-95 transition-all shadow-lg shadow-brand-gold/20"
-            >
+            <Link href="/suprimentos/novo" className="btn-primary text-[12px] px-4 py-2">
               <Plus className="w-4 h-4" /> Nova Requisição
             </Link>
           </div>
@@ -126,110 +115,90 @@ export default function SuprimentosPage() {
       </div>
 
       {/* STATS SECTION */}
-      <section className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-        <div className="bg-white p-8 rounded-3xl border border-slate-100 shadow-xl group hover:border-brand-gold transition-all duration-500">
-          <div className="flex items-center justify-between mb-4">
-            <div className="w-12 h-12 bg-indigo-50 text-indigo-600 rounded-2xl flex items-center justify-center group-hover:scale-110 transition-transform">
-              <ClipboardList className="w-6 h-6" />
-            </div>
-            <Activity className="w-5 h-5 text-slate-100 group-hover:text-indigo-100 transition-colors" />
+      <section className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div className="bg-white p-4 rounded-sm border border-slate-200 shadow-sm border-l-[3px] border-l-indigo-500 flex items-center gap-4">
+          <div className="p-2.5 bg-indigo-50 text-indigo-600 rounded-sm border border-indigo-100">
+            <ClipboardList className="w-4 h-4" />
           </div>
-          <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-1 italic">Requisições Ativas</p>
-          <div className="flex items-baseline gap-2">
-            <h3 className="text-4xl font-black text-slate-800 tracking-tighter">{activeRequisitions}</h3>
-            <span className="text-[10px] font-black text-indigo-500">EM CURSO</span>
+          <div>
+            <p className="text-[9px] font-black text-slate-400 uppercase tracking-widest mb-1">Em Curso</p>
+            <h3 className="text-xl font-black text-slate-800 leading-none">{activeRequisitions}</h3>
           </div>
         </div>
 
-        <div className="bg-white p-8 rounded-3xl border border-slate-100 shadow-xl group hover:border-rose-500 transition-all duration-500">
-          <div className="flex items-center justify-between mb-4">
-            <div className="w-12 h-12 bg-rose-50 text-rose-600 rounded-2xl flex items-center justify-center group-hover:scale-110 transition-transform">
-              <AlertCircle className="w-6 h-6" />
-            </div>
-            <span className="text-[8px] font-black text-rose-500 bg-rose-100 px-2 py-1 rounded-lg">AÇÃO REQUERIDA</span>
+        <div className="bg-white p-4 rounded-sm border border-slate-200 shadow-sm border-l-[3px] border-l-rose-500 flex items-center gap-4">
+          <div className="p-2.5 bg-rose-50 text-rose-600 rounded-sm border border-rose-100">
+            <AlertCircle className="w-4 h-4" />
           </div>
-          <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-1 italic">Aguardando Cotação</p>
-          <div className="flex items-baseline gap-2">
-            <h3 className="text-4xl font-black text-slate-800 tracking-tighter">{requisicoes?.filter(r => r.status === 'PENDENTE_COTACAO').length || 0}</h3>
-            <span className="text-[10px] font-black text-rose-500 italic">OFF-ROAD</span>
+          <div>
+            <p className="text-[9px] font-black text-slate-400 uppercase tracking-widest mb-1">Aguardando Cotação</p>
+            <h3 className="text-xl font-black text-slate-800 leading-none">{requisicoes?.filter(r => r.status === 'PENDENTE_COTACAO').length || 0}</h3>
           </div>
         </div>
 
-        <div className="bg-white p-8 rounded-3xl border border-slate-100 shadow-xl group hover:border-blue-500 transition-all duration-500">
-          <div className="flex items-center justify-between mb-4">
-            <div className="w-12 h-12 bg-blue-50 text-blue-600 rounded-2xl flex items-center justify-center group-hover:scale-110 transition-transform">
-              <Search className="w-6 h-6" />
-            </div>
-            <RefreshCw className="w-4 h-4 text-blue-200 animate-spin-slow" />
+        <div className="bg-white p-4 rounded-sm border border-slate-200 shadow-sm border-l-[3px] border-l-blue-500 flex items-center gap-4">
+          <div className="p-2.5 bg-blue-50 text-blue-600 rounded-sm border border-blue-100">
+            <Search className="w-4 h-4" />
           </div>
-          <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-1 italic">Em Cotação de Mercado</p>
-          <div className="flex items-baseline gap-2">
-            <h3 className="text-4xl font-black text-slate-800 tracking-tighter">{requisicoes?.filter(r => r.status === 'EM_COTACAO').length || 0}</h3>
-            <span className="text-[10px] font-black text-blue-500">NEGOCIANDO</span>
+          <div>
+            <p className="text-[9px] font-black text-slate-400 uppercase tracking-widest mb-1">Em Mercado</p>
+            <h3 className="text-xl font-black text-slate-800 leading-none">{requisicoes?.filter(r => r.status === 'EM_COTACAO').length || 0}</h3>
           </div>
         </div>
 
-        <div className="bg-white p-8 rounded-3xl border border-slate-100 shadow-xl group hover:border-emerald-500 transition-all duration-500">
-          <div className="flex items-center justify-between mb-4">
-            <div className="w-12 h-12 bg-emerald-50 text-emerald-600 rounded-2xl flex items-center justify-center group-hover:scale-110 transition-transform">
-              <Truck className="w-6 h-6" />
-            </div>
-            <CheckCircle2 className="w-5 h-5 text-emerald-200" />
+        <div className="bg-white p-4 rounded-sm border border-slate-200 shadow-sm border-l-[3px] border-l-emerald-500 flex items-center gap-4">
+          <div className="p-2.5 bg-emerald-50 text-emerald-600 rounded-sm border border-emerald-100">
+            <Truck className="w-4 h-4" />
           </div>
-          <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-1 italic">Finalizadas / Na Obra</p>
-          <div className="flex items-baseline gap-2">
-            <h3 className="text-4xl font-black text-slate-800 tracking-tighter">{requisicoes?.filter(r => r.status === 'ENTREGUE').length || 0}</h3>
-            <span className="text-[10px] font-black text-emerald-500">CONCLUÍDO</span>
+          <div>
+            <p className="text-[9px] font-black text-slate-400 uppercase tracking-widest mb-1">Finalizadas</p>
+            <h3 className="text-xl font-black text-slate-800 leading-none">{requisicoes?.filter(r => r.status === 'ENTREGUE').length || 0}</h3>
           </div>
         </div>
       </section>
 
       {/* TABLE SECTION */}
-      <div className="bg-white rounded-[2.5rem] border border-slate-200 shadow-xl overflow-hidden p-2">
-        <div className="p-6 border-b border-slate-100 flex flex-col md:flex-row items-center justify-between gap-4">
-          <div className="relative flex-1 max-w-lg group">
-             <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-slate-400 group-focus-within:text-brand-gold transition-colors" />
+      <div className="bg-white rounded-sm border border-slate-200 shadow-sm overflow-hidden min-h-[500px]">
+        {/* Search & Filter Bar */}
+        <div className="p-4 border-b border-slate-100 bg-slate-50 flex flex-col md:flex-row items-center justify-between gap-4">
+          <div className="relative flex-1 max-w-sm">
+             <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
              <input 
                type="text" 
-               placeholder="Buscar por Req, Destino ou Solicitante..." 
+               placeholder="Buscar por Req, Destino..." 
                value={searchTerm}
                onChange={(e) => setSearchTerm(e.target.value)}
-               className="w-full pl-12 pr-6 py-4 bg-slate-50 rounded-2xl border border-transparent outline-none focus:bg-white focus:border-brand-gold focus:ring-4 focus:ring-brand-gold/5 transition-all font-bold text-slate-800"
+               className="w-full pl-9 pr-4 py-2 bg-white rounded-sm border border-slate-200 outline-none focus:border-brand-gold/50 transition-all font-bold text-xs"
              />
           </div>
           <button 
             onClick={() => setShowFilters(!showFilters)}
-            className={`flex items-center gap-2 px-6 py-4 rounded-2xl border transition-all ${
+            className={`flex items-center gap-2 px-4 py-2 rounded-sm border transition-all ${
               showFilters || statusFilter !== 'TODOS' || urgenciaFilter !== 'TODAS'
-                ? 'bg-brand-gold/10 border-brand-gold/30 text-brand-gold'
-                : 'bg-slate-50 border-slate-100 text-slate-400 hover:bg-slate-100'
+                ? 'bg-brand-navy text-white border-brand-navy shadow-sm'
+                : 'bg-white border-slate-200 text-slate-600 hover:bg-slate-50'
             }`}
           >
-             <Filter className="w-4 h-4" />
-             <span className="text-[10px] font-black uppercase tracking-widest">Filtros Avançados</span>
-             {(statusFilter !== 'TODOS' || urgenciaFilter !== 'TODAS') && (
-               <span className="w-4 h-4 bg-brand-gold text-slate-900 rounded-full text-[9px] font-black flex items-center justify-center">
-                 {(statusFilter !== 'TODOS' ? 1 : 0) + (urgenciaFilter !== 'TODAS' ? 1 : 0)}
-               </span>
-             )}
+             <Filter className="w-3.5 h-3.5" />
+             <span className="text-[9px] font-black uppercase tracking-widest">Filtros</span>
           </button>
         </div>
 
-        {/* Painel de Filtros Expansível */}
+        {/* Panel de Filtros Expansível */}
         {showFilters && (
-          <div className="p-6 border-b border-slate-100 bg-slate-50/30 animate-in slide-in-from-top-2 duration-300">
+          <div className="p-4 border-b border-slate-100 bg-white shadow-inner slide-in-from-top-2 duration-300">
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-              <div className="space-y-2">
-                <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Filtrar por Status</label>
-                <div className="flex flex-wrap gap-2">
+              <div className="space-y-1.5">
+                <label className="text-[8px] font-black text-slate-400 uppercase tracking-widest">Status Compra</label>
+                <div className="flex flex-wrap gap-1.5">
                   {['TODOS', 'PENDENTE_COTACAO', 'EM_COTACAO', 'AGUARDANDO_COMPRA', 'ENTREGUE'].map(s => (
                     <button
                       key={s}
                       onClick={() => setStatusFilter(s)}
-                      className={`px-3 py-1.5 rounded-xl text-[9px] font-black uppercase tracking-widest border transition-all ${
+                      className={`px-2.5 py-1 rounded-sm text-[8px] font-black uppercase tracking-widest border transition-all ${
                         statusFilter === s
-                          ? 'bg-slate-900 text-white border-slate-900 shadow-md'
-                          : 'bg-white text-slate-500 border-slate-200 hover:border-slate-300'
+                          ? 'bg-brand-navy text-white border-brand-navy'
+                          : 'bg-slate-50 text-slate-500 border-slate-200 hover:bg-slate-100'
                       }`}
                     >
                       {s === 'TODOS' ? 'Todos' : s.replace('_', ' ')}
@@ -238,17 +207,17 @@ export default function SuprimentosPage() {
                 </div>
               </div>
 
-              <div className="space-y-2">
-                <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Filtrar por Urgência</label>
-                <div className="flex flex-wrap gap-2">
+              <div className="space-y-1.5">
+                <label className="text-[8px] font-black text-slate-400 uppercase tracking-widest">Grau de Urgência</label>
+                <div className="flex flex-wrap gap-1.5">
                   {['TODAS', 'ALTA', 'MÉDIA', 'BAIXA'].map(u => (
                     <button
                       key={u}
                       onClick={() => setUrgenciaFilter(u)}
-                      className={`px-3 py-1.5 rounded-xl text-[9px] font-black uppercase tracking-widest border transition-all ${
+                      className={`px-2.5 py-1 rounded-sm text-[8px] font-black uppercase tracking-widest border transition-all ${
                         urgenciaFilter === u
-                          ? 'bg-slate-900 text-white border-slate-900 shadow-md'
-                          : 'bg-white text-slate-500 border-slate-200 hover:border-slate-300'
+                          ? 'bg-brand-navy text-white border-brand-navy'
+                          : 'bg-slate-50 text-slate-500 border-slate-200 hover:bg-slate-100'
                       }`}
                     >
                       {u}
@@ -257,7 +226,7 @@ export default function SuprimentosPage() {
                 </div>
               </div>
 
-              <div className="flex items-end pb-1">
+              <div className="flex items-end pb-0.5">
                 {(statusFilter !== 'TODOS' || urgenciaFilter !== 'TODAS' || searchTerm) && (
                   <button 
                     onClick={() => {
@@ -265,9 +234,9 @@ export default function SuprimentosPage() {
                       setUrgenciaFilter('TODAS');
                       setSearchTerm('');
                     }}
-                    className="text-[10px] font-black text-rose-500 uppercase tracking-widest hover:underline"
+                    className="text-[9px] font-black text-rose-500 uppercase tracking-widest hover:underline"
                   >
-                    Limpar todos os filtros
+                    Resetar Filtros
                   </button>
                 )}
               </div>
@@ -276,80 +245,83 @@ export default function SuprimentosPage() {
         )}
 
         <div className="overflow-x-auto">
-          <table className="w-full text-left border-collapse min-w-[1000px]">
+          <table className="w-full text-left border-collapse min-w-[900px]">
             <thead>
-              <tr className="bg-slate-50/50">
-                <th className="px-8 py-5 text-[10px] font-black text-slate-400 uppercase tracking-widest">Requisição / Prioridade</th>
-                <th className="px-8 py-5 text-[10px] font-black text-slate-400 uppercase tracking-widest">Imóvel Destino</th>
-                <th className="px-8 py-5 text-[10px] font-black text-slate-400 uppercase tracking-widest">Itens Solicitados</th>
-                <th className="px-8 py-5 text-[10px] font-black text-slate-400 uppercase tracking-widest">Abertura</th>
-                <th className="px-8 py-5 text-[10px] font-black text-slate-400 uppercase tracking-widest text-right">Status de Compra</th>
+              <tr className="bg-slate-100/50">
+                <th className="px-6 py-4 text-[9px] font-black text-slate-500 uppercase tracking-widest border-b border-slate-200">Identificação</th>
+                <th className="px-6 py-4 text-[9px] font-black text-slate-500 uppercase tracking-widest border-b border-slate-200">Destino / Vínculo</th>
+                <th className="px-6 py-4 text-[9px] font-black text-slate-500 uppercase tracking-widest border-b border-slate-200">Solicitação</th>
+                <th className="px-6 py-4 text-[9px] font-black text-slate-500 uppercase tracking-widest border-b border-slate-200">Data</th>
+                <th className="px-6 py-4 text-[9px] font-black text-slate-500 uppercase tracking-widest text-right border-b border-slate-200">Status</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100">
               {filteredData.length === 0 ? (
                 <tr>
-                  <td colSpan={5} className="py-20 text-center text-slate-400 font-bold italic">
-                    Nenhuma requisição financeira pendente.
+                  <td colSpan={5} className="py-12 text-center flex flex-col items-center justify-center">
+                    <div className="p-3 bg-slate-50 rounded-sm border border-slate-200 mb-3 text-slate-300">
+                      <ShoppingCart className="w-6 h-6" />
+                    </div>
+                    <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Nenhuma requisição de compras listada.</p>
                   </td>
                 </tr>
               ) : (
                 filteredData.map((req) => (
                   <tr 
                     key={req.id} 
-                    className="hover:bg-slate-50/50 transition-all group cursor-pointer"
+                    className="hover:bg-slate-50/70 transition-all group cursor-pointer"
                     onClick={() => router.push(`/suprimentos/${req.id}`)}
                   >
-                    <td className="px-8 py-6">
-                      <div className="flex items-center gap-4">
-                        <div className="w-12 h-12 bg-slate-100 text-slate-400 rounded-2xl flex items-center justify-center group-hover:bg-brand-gold group-hover:text-slate-900 transition-all">
-                          <ClipboardList className="w-6 h-6" />
+                    <td className="px-6 py-4">
+                      <div className="flex items-center gap-3">
+                        <div className="p-2 bg-slate-50 border border-slate-200 text-slate-400 rounded-sm group-hover:bg-brand-navy group-hover:border-brand-navy group-hover:text-white transition-all">
+                          <ClipboardList className="w-4 h-4" />
                         </div>
-                        <div className="space-y-1">
-                          <p className="font-black text-slate-800 tracking-tight italic group-hover:text-brand-gold transition-colors">{req.numero_requisicao}</p>
-                          <div className="flex items-center gap-2">
+                        <div className="space-y-0.5">
+                          <p className="text-xs font-black text-slate-800 tracking-tight uppercase group-hover:text-brand-navy transition-colors">{req.numero_requisicao}</p>
+                          <div className="flex items-center gap-1.5 mt-1">
                              {getUrgencyBadge(req.urgencia)}
-                             <span className="text-[9px] font-black text-slate-400 uppercase tracking-widest">Solic: {req.solicitante}</span>
+                             <span className="text-[9px] font-black text-slate-400 uppercase tracking-widest">Solic.: {req.solicitante}</span>
                           </div>
                         </div>
                       </div>
                     </td>
-                    <td className="px-8 py-6">
-                       <div className="space-y-1">
-                          <p className="font-bold text-slate-700 text-xs italic">{req.imovel_destino || 'Global Serra Sul'}</p>
+                    <td className="px-6 py-4">
+                       <div className="space-y-0.5">
+                          <p className="text-xs font-black text-slate-700 uppercase">{req.imovel_destino || 'Global Serra Sul'}</p>
                           {req.ordens_servico?.numero_os && (
-                            <div className="inline-flex items-center gap-1.5 px-2 py-0.5 bg-indigo-50 text-indigo-600 rounded border border-indigo-100 text-[9px] font-black uppercase tracking-widest">
-                               <TrendingUp className="w-3 h-3" /> Vínculo O.S: {req.ordens_servico.numero_os}
+                            <div className="inline-flex items-center gap-1 px-1.5 py-0.5 mt-1 bg-indigo-50 text-indigo-600 rounded-sm border border-indigo-100 text-[8px] font-black uppercase tracking-widest">
+                               <TrendingUp className="w-2.5 h-2.5" /> O.S: {req.ordens_servico.numero_os}
                             </div>
                           )}
                        </div>
                     </td>
-                    <td className="px-8 py-6 max-w-[300px]">
-                       <div className="flex flex-wrap gap-1.5">
-                          {req.requisicao_itens?.slice(0, 3).map((item: any) => (
-                            <span key={item.id} className="px-2 py-1 bg-white border border-slate-200 text-slate-600 rounded-lg text-[10px] font-bold">
+                    <td className="px-6 py-4 max-w-[250px]">
+                       <div className="flex flex-wrap gap-1">
+                          {req.requisicao_itens?.slice(0, 2).map((item: any) => (
+                            <span key={item.id} className="px-1.5 py-0.5 bg-slate-50 border border-slate-200 text-slate-600 rounded-sm text-[9px] font-black uppercase tracking-widest">
                               {item.quantidade}{item.unidade_medida} • {item.descricao}
                             </span>
                           ))}
-                          {(req.requisicao_itens?.length || 0) > 3 && (
-                            <span className="px-2 py-1 bg-slate-100 text-slate-800 border border-slate-200 rounded-lg text-[10px] font-black">
-                              +{req.requisicao_itens.length - 3} itens
+                          {(req.requisicao_itens?.length || 0) > 2 && (
+                            <span className="px-1.5 py-0.5 bg-slate-100 text-slate-800 border border-slate-200 rounded-sm text-[9px] font-black uppercase tracking-widest">
+                              +{req.requisicao_itens.length - 2}
                             </span>
                           )}
                        </div>
                     </td>
-                    <td className="px-8 py-6">
-                       <div className="flex items-center gap-1.5 text-slate-500 font-bold text-xs uppercase tracking-tighter">
-                          <Calendar className="w-3 h-3 text-slate-300" /> 
+                    <td className="px-6 py-4">
+                       <div className="flex items-center gap-1.5 text-slate-500 font-bold text-[10px] uppercase tracking-widest">
+                          <Calendar className="w-3 h-3 text-slate-400" /> 
                           {new Date(req.created_at).toLocaleDateString('pt-BR')}
                        </div>
                     </td>
-                    <td className="px-8 py-6">
-                       <div className="flex flex-col items-end gap-2">
+                    <td className="px-6 py-4 text-right">
+                       <div className="flex flex-col items-end gap-1.5">
                           {getStatusBadge(req.status)}
-                          <button className="text-[9px] font-black text-slate-400 uppercase tracking-widest hover:text-brand-gold flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-all">
-                            Gerenciar Detalhes <ArrowRight className="w-3 h-3" />
-                          </button>
+                          <span className="text-[8px] font-black text-slate-300 uppercase tracking-widest group-hover:text-brand-navy opacity-0 group-hover:opacity-100 transition-all flex items-center gap-1">
+                            Abrir Ficha <ArrowRight className="w-2.5 h-2.5" />
+                          </span>
                        </div>
                     </td>
                   </tr>

@@ -19,12 +19,12 @@ export default function NovoRDOPage() {
           <div className="bg-emerald-100 p-2 rounded-xl">
              <ClipboardList className="w-4 h-4 text-emerald-600" />
           </div>
-          <span className="text-xs font-black text-slate-800 uppercase tracking-widest">RDO Digital</span>
+          <span className="text-xs font-bold text-slate-800 uppercase tracking-widest">RDO Digital</span>
         </div>
       </div>
 
       <div className="px-2">
-        <h1 className="text-3xl font-black text-slate-800 tracking-tight mb-2">Relatório Diário</h1>
+        <h1 className="text-3xl font-bold text-slate-800 tracking-tight mb-2">Relatório Diário</h1>
         <p className="text-sm font-medium text-slate-400 mb-8">Registre o que aconteceu no canteiro hoje.</p>
         
         <RDOForm />

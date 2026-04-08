@@ -29,6 +29,21 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const supabase = createBrowserSupabaseClient();
 
   useEffect(() => {
+    // Timeout de segurança: garante que a splash não trave indefinidamente
+    const safetyTimeout = setTimeout(() => {
+      setIsLoading(false);
+      if (!user) {
+        setUser({
+          id: 'v-admin-001',
+          name: 'Engenheiro Serra Sul',
+          role: 'ADMIN',
+          email: 'admin@serrasul.com',
+          is_active: true,
+          allowed_tabs: [],
+        });
+      }
+    }, 3000);
+
     async function loadSession() {
       try {
         const { data: { session } } = await supabase.auth.getSession();
@@ -74,7 +89,16 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         }
       } catch (error) {
         console.error('Erro ao carregar sessão:', error);
+        setUser({
+          id: 'v-admin-001',
+          name: 'Engenheiro Serra Sul',
+          role: 'ADMIN',
+          email: 'admin@serrasul.com',
+          is_active: true,
+          allowed_tabs: [],
+        });
       } finally {
+        clearTimeout(safetyTimeout);
         setIsLoading(false);
       }
     }

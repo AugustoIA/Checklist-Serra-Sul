@@ -55,11 +55,11 @@ export default function ChecklistDetailClient() {
         <div className="p-8">
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
             <div className="space-y-2">
-              <div className="inline-flex items-center gap-2 px-3 py-1 bg-emerald-50 text-brand-green rounded-full text-[10px] font-black uppercase tracking-widest">
+              <div className="inline-flex items-center gap-2 px-3 py-1 bg-emerald-50 text-brand-green rounded-full text-[10px] font-bold uppercase tracking-widest">
                 <CheckCircle2 className="w-3 h-3" />
                 Sincronizado via Supabase
               </div>
-              <h1 className="text-4xl font-black text-slate-800 tracking-tight">{cl.num_checklist}</h1>
+              <h1 className="text-4xl font-bold text-slate-800 tracking-tight">{cl.num_checklist}</h1>
               <p className="text-slate-500 font-medium flex items-center gap-2 italic">
                 Criad em {new Date(cl.created_at).toLocaleString('pt-BR')}
               </p>
@@ -67,28 +67,28 @@ export default function ChecklistDetailClient() {
             
             <div className="grid grid-cols-2 gap-x-8 gap-y-4">
               <div className="space-y-1">
-                <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Data Inspecção</p>
+                <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Data Inspecção</p>
                 <p className="text-sm font-bold text-slate-700 flex items-center gap-2">
                   <Calendar className="w-4 h-4 text-slate-400" />
                   {new Date(cl.data_inspecao).toLocaleDateString('pt-BR')}
                 </p>
               </div>
               <div className="space-y-1">
-                <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Fiscal/Eng.</p>
+                <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Fiscal/Eng.</p>
                 <p className="text-sm font-bold text-slate-700 flex items-center gap-2">
                   <User className="w-4 h-4 text-slate-400" />
                   {cl.fiscal || 'N/A'}
                 </p>
               </div>
               <div className="space-y-1">
-                <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Modelo</p>
+                <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Modelo</p>
                 <p className="text-sm font-bold text-slate-700 flex items-center gap-2 uppercase">
                   <Building className="w-4 h-4 text-slate-400" />
                   {cl.modelo || 'OUTROS'}
                 </p>
               </div>
               <div className="space-y-1">
-                <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Escopo</p>
+                <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Escopo</p>
                 <p className="text-sm font-bold text-slate-700 flex items-center gap-2">
                   <Info className="w-4 h-4 text-slate-400" />
                   {cl.tipo_escopo || 'N/A'}
@@ -103,7 +103,7 @@ export default function ChecklistDetailClient() {
                 <MapPin className="w-6 h-6" />
               </div>
               <div>
-                <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-1">Localização</p>
+                <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1">Localização</p>
                 <p className="text-xl font-bold text-slate-800">{cl.complemento}</p>
               </div>
             </div>
@@ -113,7 +113,7 @@ export default function ChecklistDetailClient() {
 
       {/* Itens List Summary */}
       <div className="space-y-6">
-        <h3 className="text-xl font-black text-slate-800 flex items-center gap-3">
+        <h3 className="text-xl font-bold text-slate-800 flex items-center gap-3">
           Itens de Manutenção Identificados
           <span className="px-3 py-1 bg-slate-100 rounded-full text-sm font-bold text-slate-500">
             {totalItens}
@@ -144,7 +144,7 @@ export default function ChecklistDetailClient() {
               <div key={key} className="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
                 <div className="bg-slate-50/50 px-6 py-4 flex items-center gap-3 border-b border-slate-100">
                   <span className="text-xl">{section.icon}</span>
-                  <h4 className="font-black text-slate-700 text-sm uppercase tracking-wider">{section.title}</h4>
+                  <h4 className="font-bold text-slate-700 text-sm uppercase tracking-wider">{section.title}</h4>
                 </div>
                 <div className="divide-y divide-slate-50">
                   {checkedInSection.map((item, idx) => (
@@ -154,7 +154,7 @@ export default function ChecklistDetailClient() {
                         <span className="text-sm font-bold text-slate-700">{item.text}</span>
                       </div>
                       {item.qty && (
-                        <span className="px-3 py-1 bg-slate-100 rounded-lg text-xs font-black text-slate-500">
+                        <span className="px-3 py-1 bg-slate-100 rounded-lg text-xs font-bold text-slate-500">
                           Qtd: {item.qty}
                         </span>
                       )}
@@ -168,7 +168,7 @@ export default function ChecklistDetailClient() {
         
         {cl.observacoes && (
           <div className="bg-slate-50 p-6 rounded-3xl border border-slate-200 space-y-2">
-            <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest flex items-center gap-2">
+            <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest flex items-center gap-2">
               <Info className="w-3 h-3" />
               Observações Adicionais
             </p>

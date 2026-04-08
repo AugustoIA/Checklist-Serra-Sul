@@ -1,0 +1,437 @@
+﻿'use client';
+
+import { useState, useMemo } from 'react';
+import { useDashboard } from '@/hooks/useDashboard';
+import { useAuth } from '@/hooks/useAuth';
+import { 
+  CheckCircle2, 
+  AlertTriangle, 
+  Clock, 
+  BarChart3, 
+  Calendar, 
+  ArrowUpRight,
+  Home,
+  Info,
+  TrendingUp,
+  Activity,
+  Filter as FilterIcon,
+  ShieldAlert,
+  Users,
+  ClipboardList,
+  Layers
+} from 'lucide-react';
+import { useImoveisForFilter } from '@/hooks/useImoveis';
+import { formatCurrency } from '@/lib/utils/currency';
+import Link from 'next/link';
+import { 
+  XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, AreaChart, Area,
+  BarChart, Bar, Line
+} from 'recharts';
+
+const CustomTooltip = ({ text, children }: { text: string, children: React.ReactNode }) => (
+  <div className="relative group/ttip flex items-center">
+    {children}
+    <div className="absolute top-full lg:top-auto lg:bottom-full left-1/2 -translate-x-1/2 lg:mb-2 mt-2 lg:mt-0 w-56 p-3 bg-white/90 backdrop-blur-xl border border-gray-200 text-black text-[12px] font-medium leading-tight rounded-xl shadow-2xl opacity-0 invisible group-hover/ttip:opacity-100 group-hover/ttip:visible transition-all z-[999] pointer-events-none">
+      {text}
+    </div>
+  </div>
+);
+
+export default function DashboardPage() {
+  const [year, setYear] = useState<number>(new Date().getFullYear());
+  const [month, setMonth] = useState<number | undefined>(undefined);
+  const [imovelId, setImovelId] = useState<string | undefined>(undefined);
+
+  const { data, isLoading, error } = useDashboard({ year, month, imovelId });
+  const { data: filterImoveis } = useImoveisForFilter();
+  const { user, isLoading: authLoading } = useAuth();
+
+  const isSelectedAllMonths = month === undefined;
+
+  const monthsList = ['JAN', 'FEV', 'MAR', 'ABR', 'MAI', 'JUN', 'JUL', 'AGO', 'SET', 'OUT', 'NOV', 'DEZ'];
+
+  const groupedImoveis = useMemo(() => {
+    if (!filterImoveis?.data) return {};
+    return filterImoveis.data.reduce((acc: any, curr: any) => {
+      const key = curr.modelo || 'Outros';
+      if (!acc[key]) acc[key] = [];
+      acc[key].push(curr);
+      return acc;
+    }, {});
+  }, [filterImoveis]);
+
+  if (authLoading) return <LoadingState text="Autenticando..." />;
+  if (!user || !['ADMIN', 'ENGENHEIRO'].includes(user.role)) return <AccessRestricted />;
+  if (isLoading) return <LoadingState text="Sincronizando..." />;
+  if (error) return <ErrorState error={error} />;
+
+  const osStats = [
+    { label: 'Total O.S.', value: data?.totalOS || 0, icon: CheckCircle2 },
+    { label: 'Realizado R$', value: formatCurrency(data?.supplyStats?.totalGasto || 0).replace('R$', ''), icon: TrendingUp },
+    { label: 'Efetivo MÃ©dio', value: data?.fieldStats?.mediaEfetivo || 0, icon: Users },
+    { label: 'DiÃ¡rios RDO', value: data?.fieldStats?.totalRDOs || 0, icon: ClipboardList },
+  ];
+
+  return (
+    <div className="space-y-6 max-w-[1600px] mx-auto pb-24 animate-in fade-in duration-700 bg-white min-h-screen px-4 pt-6">
+      
+      {/* SECTION: APPLE PRO HEADER (SystemLight) */}
+      <div className="flex flex-col gap-5 mb-2">
+        <div className="flex items-center justify-between">
+          <div>
+            <h1 className="text-xl font-bold text-black tracking-tight">Painel de Controle</h1>
+            <p className="text-[12px] font-medium text-[#8E8E93] mt-0.5">SST Operacional â€¢ Serra Sul</p>
+          </div>
+          <div className="hidden md:flex items-center gap-2 bg-[#F2F2F7] p-1 rounded-xl border border-gray-200/50">
+            <button className="px-4 py-1.5 bg-white text-black text-[11px] font-semibold rounded-lg shadow-sm">VisÃ£o Geral</button>
+            <button className="px-4 py-1.5 text-[#8E8E93] text-[11px] font-medium hover:text-black transition-colors">RelatÃ³rios</button>
+          </div>
+        </div>
+
+        {/* Technical iOS Filters (Light Style - High Density) */}
+        <div className="flex flex-wrap items-center gap-2.5">
+           <div className="flex items-center bg-[#F2F2F7] rounded-xl px-3.5 py-2 border border-gray-200/30 group active:scale-95 transition-all">
+              <Calendar className="w-3.5 h-3.5 text-[#007AFF] mr-2" />
+              <select value={year} onChange={(e) => setYear(Number(e.target.value))} className="bg-transparent text-black text-[13px] font-semibold outline-none cursor-pointer appearance-none">
+                 <option value={new Date().getFullYear()}>{(new Date().getFullYear()).toString()}</option>
+                 <option value={new Date().getFullYear() - 1}>{(new Date().getFullYear() - 1).toString()}</option>
+              </select>
+           </div>
+           
+           <div className="flex items-center bg-[#F2F2F7] rounded-xl px-3.5 py-2 border border-gray-200/30 group active:scale-95 transition-all">
+              <Clock className="w-3.5 h-3.5 text-[#FF9500] mr-2" />
+              <select value={month || ''} onChange={(e) => setMonth(e.target.value ? Number(e.target.value) : undefined)} className="bg-transparent text-black text-[13px] font-semibold outline-none cursor-pointer appearance-none">
+                 <option value="">MÃªs</option>
+                 {monthsList.map((m, i) => (
+                    <option key={i} value={i + 1}>{m}</option>
+                 ))}
+              </select>
+           </div>
+
+           <div className="flex items-center bg-[#F2F2F7] rounded-xl px-3.5 py-2 border border-gray-200/30 flex-1 min-w-[200px] group active:scale-95 transition-all">
+              <FilterIcon className="w-3.5 h-3.5 text-[#34C759] mr-2" />
+              <select value={imovelId || 'all'} onChange={(e) => setImovelId(e.target.value === 'all' ? undefined : e.target.value)} className="bg-transparent text-black text-[13px] font-semibold outline-none cursor-pointer flex-1 appearance-none">
+                 <option value="all">Todos os ImÃ³veis</option>
+                 {Object.entries(groupedImoveis).map(([modelo, items]: [string, any]) => (
+                    <optgroup key={modelo} label={modelo} className="bg-white">
+                       {items.map((i: any) => <option key={i.id} value={i.id}>{i.complemento}</option>)}
+                    </optgroup>
+                 ))}
+              </select>
+           </div>
+        </div>
+      </div>
+
+      {/* SECTION: OPERATIONAL PIPELINE (Apple iOS Platters - High Density Grid 2x2) */}
+      <div className="bg-[#F2F2F7] rounded-xl overflow-hidden border border-gray-200/40 shadow-sm">
+        <div className="grid grid-cols-2 md:grid-cols-4 divide-y divide-x divide-gray-200 md:divide-y-0">
+           
+           {/* Item 1: Vistorias */}
+           <div className="p-3.5 md:p-5 transition-all hover:bg-gray-100/50 flex flex-col gap-1.5">
+              <div className="flex items-center gap-1.5">
+                 <div className="w-1 h-1 bg-[#007AFF] rounded-full" />
+                 <span className="text-[11px] md:text-[12px] font-bold text-[#8E8E93] truncate">Vistorias</span>
+              </div>
+              <span className="text-xl md:text-2xl font-bold text-black tabular-nums tracking-tight leading-none">{data?.pipelineStats?.vistorias || 0}</span>
+           </div>
+
+           {/* Item 2: Aguardando OS */}
+           <div className="p-3.5 md:p-5 transition-all hover:bg-gray-100/50 flex flex-col gap-1.5">
+              <div className="flex items-center gap-1.5">
+                 <div className="w-1 h-1 bg-[#FF9500] rounded-full" />
+                 <span className="text-[11px] md:text-[12px] font-bold text-[#8E8E93] truncate">Aguardando</span>
+              </div>
+              <span className="text-xl md:text-2xl font-bold text-[#FF9500] tabular-nums tracking-tight leading-none">{data?.pipelineStats?.agendadas || 0}</span>
+           </div>
+
+           {/* Item 3: Em Reforma */}
+           <div className="p-3.5 md:p-5 bg-white/[0.6] transition-all hover:bg-gray-100/50 flex flex-col gap-1.5 relative">
+              <div className="flex items-center gap-1.5">
+                 <div className="w-1 h-1 bg-[#34C759] rounded-full shadow-sm" />
+                 <span className="text-[11px] md:text-[12px] font-bold text-[#34C759] truncate">Em Obra</span>
+              </div>
+              <div className="flex items-baseline gap-1.5">
+                 <span className="text-xl md:text-2xl font-bold text-[#34C759] tabular-nums tracking-tight leading-none">{data?.pipelineStats?.emObra || 0}</span>
+              </div>
+           </div>
+
+           {/* Item 4: Entregues */}
+           <div className="p-3.5 md:p-5 transition-all hover:bg-gray-100/50 flex flex-col gap-1.5 opacity-60">
+              <div className="flex items-center gap-1.5">
+                 <div className="w-1 h-1 bg-[#8E8E93] rounded-full" />
+                 <span className="text-[11px] md:text-[12px] font-bold text-[#8E8E93] truncate">Entregues</span>
+              </div>
+              <span className="text-xl md:text-2xl font-bold text-black tabular-nums tracking-tight leading-none">{data?.pipelineStats?.entregues || 0}</span>
+           </div>
+
+        </div>
+      </div>
+
+      {/* SECTION: PRIMARY ANALYTICS GRID */}
+      <div className="grid grid-cols-1 lg:grid-cols-4 gap-8">
+          {/* Performance Financeira (3 Columns) */}
+        <div className="lg:col-span-3 bg-[#F2F2F7] border border-gray-200/40 p-4 md:p-6 rounded-2xl shadow-sm overflow-hidden relative">
+           <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 mb-6 pb-4 border-b border-gray-200">
+              <div className="flex items-center gap-3">
+                 <div className="p-2 bg-white rounded-lg shadow-sm border border-gray-100">
+                    <TrendingUp className="w-4 h-4 text-[#007AFF]" />
+                 </div>
+                 <div>
+                    <h3 className="text-[15px] font-bold text-black tracking-tight leading-none">Performance Financeira</h3>
+                    <p className="text-[11px] font-medium text-[#8E8E93] mt-1">MediÃ§Ãµes Reais vs OrÃ§ado</p>
+                 </div>
+              </div>
+              <div className="flex gap-5 overflow-x-auto no-scrollbar">
+                 <div className="flex items-center gap-1.5 shrink-0">
+                    <div className="w-2.5 h-1 bg-gray-300 rounded-full" />
+                    <span className="text-[10px] font-bold text-[#8E8E93]">Pla.</span>
+                 </div>
+                 <div className="flex items-center gap-1.5 shrink-0">
+                    <div className="w-2.5 h-1 bg-[#007AFF] rounded-full" />
+                    <span className="text-[10px] font-bold text-black">Real.</span>
+                 </div>
+              </div>
+           </div>
+  
+           <div className="h-[280px] md:h-[340px] w-full">
+              <ResponsiveContainer width="100%" height="100%">
+                 <BarChart data={data?.financialComparison} margin={{ top: 10, right: 0, left: -15, bottom: 10 }}>
+                    <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#E5E5EA" />
+                    <XAxis dataKey="name" fontSize={10} fontWeight="600" axisLine={false} tickLine={false} tick={{fill: '#8E8E93'}} dy={8} />
+                    <YAxis fontSize={10} fontWeight="600" axisLine={false} tickLine={false} tick={{fill: '#8E8E93'}} />
+                    <Tooltip 
+                       cursor={{fill: 'rgba(0,0,0,0.02)'}} 
+                       contentStyle={{backgroundColor: 'rgba(255,255,255,0.98)', borderRadius: '14px', border: 'none', boxShadow: '0 10px 40px rgba(0,0,0,0.08)', backdropFilter: 'blur(20px)'}} 
+                    />
+                    <Bar dataKey="planejado" fill="#D1D1D6" radius={[4, 4, 0, 0]} barSize={isSelectedAllMonths ? 12 : 24} />
+                    <Bar dataKey="realizado" fill="#007AFF" radius={[4, 4, 0, 0]} barSize={isSelectedAllMonths ? 12 : 24} />
+                 </BarChart>
+              </ResponsiveContainer>
+           </div>
+        </div>
+
+        {/* Real-time Status Card (1 Column - Standardized) */}
+        <div className="bg-[#F2F2F7] p-5 rounded-2xl border border-gray-200/40 shadow-sm relative flex flex-col justify-between overflow-hidden group">
+           <div className="space-y-6 relative z-10">
+              <div className="flex items-center gap-3">
+                 <div className="p-2 bg-white rounded-lg shadow-sm border border-gray-100">
+                    <ShieldAlert className="w-4 h-4 text-[#FF3B30]" />
+                 </div>
+                 <h3 className="text-[15px] font-bold text-black tracking-tight">Alertas SST</h3>
+              </div>
+              
+              <div className="space-y-5">
+                 {[
+                    { label: 'InspeÃ§Ãµes / Dia', value: `+${data?.checklists.hoje || 0}`, color: 'bg-[#007AFF]', width: '65%' },
+                    { label: 'O.S. em Atraso', value: data?.criticalAlerts?.atrasos || 0, color: 'bg-[#FF9500]', width: data?.criticalAlerts?.atrasos ? '100%' : '5%' },
+                    { label: 'PendÃªncias de VÃ­nculo', value: data?.checklists.semOS || 0, color: 'bg-[#FF3B30]', width: data?.checklists.semOS ? '35%' : '5%' }
+                 ].map((alert, i) => (
+                    <div key={i} className="space-y-2.5">
+                       <div className="flex justify-between items-center text-[11px] font-bold">
+                          <span className="text-[#8E8E93]">{alert.label}</span>
+                          <span className="text-black">{alert.value}</span>
+                       </div>
+                       <div className="h-1.5 bg-gray-200 rounded-full overflow-hidden">
+                          <div className={`h-full ${alert.color}`} style={{ width: alert.width }} />
+                       </div>
+                    </div>
+                 ))}
+              </div>
+           </div>
+
+           <Link href="/checklists" className="group mt-8 w-full py-3.5 bg-white hover:bg-slate-50 text-black border border-gray-200 rounded-xl text-[13px] font-bold transition-all flex items-center justify-center gap-2 shadow-sm active:scale-95">
+              Gerenciar Fluxo <ArrowUpRight className="w-4 h-4 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+           </Link>
+        </div>
+      </div>
+
+      {/* SECTION: OPERATIONAL SUMMARY (Metrics) */}
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 md:gap-6">
+         {osStats.map((stat, i) => (
+            <div key={i} className="bg-[#F2F2F7] p-4 md:p-5 rounded-2xl border border-gray-100 hover:bg-gray-100/50 transition-all cursor-default">
+               <div className="flex items-center gap-4">
+                  <div className="p-2.5 bg-white rounded-xl shadow-sm border border-gray-200">
+                     <stat.icon className="w-5 h-5 text-[#007AFF]" />
+                  </div>
+                  <div>
+                     <p className="text-[11px] font-bold text-[#8E8E93] mb-0.5 leading-none">{stat.label}</p>
+                     <h4 className="text-[20px] font-bold text-black tabular-nums leading-none tracking-tight">{stat.value}</h4>
+                  </div>
+               </div>
+            </div>
+         ))}
+      </div>
+
+      {/* SECTION: EXECUTION & PERFORMANCE */}
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+         
+         {/* Curve S (Technical) */}
+         <div className="bg-[#F2F2F7] p-6 md:p-8 rounded-[2rem] border border-gray-200">
+            <div className="flex items-center justify-between mb-8 pb-5 border-b border-gray-200">
+               <div className="flex items-center gap-4">
+                  <div className="p-2.5 bg-white rounded-xl shadow-sm border border-gray-100">
+                     <Activity className="w-5 h-5 text-[#34C759]" />
+                  </div>
+                  <h3 className="text-[16px] font-bold text-black tracking-tight flex items-center gap-2">
+                    AvanÃ§o FÃ­sico
+                    <CustomTooltip text="Curva S consolidada do projeto.">
+                       <Info className="w-4 h-4 text-[#8E8E93] cursor-help" />
+                    </CustomTooltip>
+                  </h3>
+               </div>
+            </div>
+            <div className="h-[260px] md:h-[300px]">
+               <ResponsiveContainer width="100%" height="100%">
+                  <AreaChart data={data?.sCurveData} margin={{ top: 10, right: 5, left: -15, bottom: 5 }}>
+                     <defs>
+                        <linearGradient id="curveGrad" x1="0" y1="0" x2="0" y2="1">
+                           <stop offset="5%" stopColor="#34C759" stopOpacity={0.1}/>
+                           <stop offset="95%" stopColor="#34C759" stopOpacity={0}/>
+                        </linearGradient>
+                     </defs>
+                     <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#E5E5EA" />
+                     <XAxis dataKey="name" fontSize={10} fontWeight="600" axisLine={false} tickLine={false} tick={{fill: '#8E8E93'}} dy={8} />
+                     <YAxis fontSize={10} fontWeight="600" axisLine={false} tickLine={false} tick={{fill: '#8E8E93'}} />
+                     <Tooltip 
+                        contentStyle={{backgroundColor: 'rgba(255,255,255,0.98)', borderRadius: '14px', border: 'none', backdropFilter: 'blur(20px)', boxShadow: '0 8px 30px rgba(0,0,0,0.06)'}} 
+                     />
+                     <Area type="monotone" dataKey="valorAcumulado" stroke="#34C759" strokeWidth={3} fill="url(#curveGrad)" dot={{fill: '#34C759', r: 4}} activeDot={{r: 6, stroke: '#FFFFFF', strokeWidth: 2}} />
+                     <Line type="monotone" dataKey="previsto" stroke="#C7C7CC" strokeDasharray="5 5" dot={false} />
+                  </AreaChart>
+               </ResponsiveContainer>
+            </div>
+         </div>
+
+         {/* Sector progress (iOS List Grid) */}
+         <div className="bg-[#F2F2F7] p-8 rounded-[2rem] border border-gray-200">
+            <div className="flex items-center justify-between mb-8 pb-6 border-b border-gray-200">
+               <div className="flex items-center gap-4">
+                  <div className="p-3 bg-white rounded-2xl shadow-sm border border-gray-200">
+                     <Layers className="w-6 h-6 text-[#007AFF]" />
+                  </div>
+                  <h3 className="text-[17px] font-bold text-black tracking-tight">EvoluÃ§Ã£o por Tipologia</h3>
+               </div>
+            </div>
+            
+            <div className="space-y-4">
+               {data?.sectorStats.map((sector: any, i: number) => (
+                  <div key={i} className="p-5 bg-white rounded-[1.5rem] flex items-center justify-between shadow-sm border border-gray-100 group hover:bg-slate-50 transition-all">
+                     <div className="flex items-center gap-5 min-w-0">
+                        <div className="w-2 h-10 bg-gray-100 rounded-full overflow-hidden">
+                           <div className="h-full bg-[#34C759] shadow-[0_0_10px_rgba(52,199,89,0.4)]" style={{ height: `${sector.avgProgress}%` }} />
+                        </div>
+                        <div className="truncate">
+                           <p className="text-[16px] font-bold text-black tracking-tight truncate">{sector.name}</p>
+                           <p className="text-[12px] font-medium text-[#8E8E93] mt-1">MÃ©dia de AvanÃ§o</p>
+                        </div>
+                     </div>
+                     <div className="text-right">
+                        <span className="text-[20px] font-bold text-black tabular-nums">{sector.avgProgress}%</span>
+                     </div>
+                  </div>
+               ))}
+            </div>
+         </div>
+      </div>
+      
+       {/* SECTION: ASSET TABLE (iOS Settings Style) */}
+      <div className="bg-[#F2F2F7] rounded-2xl overflow-hidden border border-gray-200 shadow-sm mt-6 mb-16">
+         <div className="px-5 py-4 flex items-center justify-between border-b border-gray-200 bg-white/50 backdrop-blur-md">
+            <div className="flex items-center gap-3">
+               <div className="p-2 bg-white rounded-lg shadow-sm border border-gray-100">
+                  <Home className="w-4 h-4 text-[#007AFF]" />
+               </div>
+               <div>
+                  <h3 className="text-[15px] font-bold text-black tracking-tight leading-none">Ativos e OcupaÃ§Ã£o</h3>
+                  <p className="text-[11px] font-medium text-[#8E8E93] mt-1">Status operacional por modelo</p>
+               </div>
+            </div>
+         </div>
+         
+         <div className="overflow-x-auto">
+            <table className="w-full text-left">
+               <thead>
+                  <tr className="text-[#8E8E93] text-[11px] font-bold uppercase tracking-[0.15em] bg-white/30 backdrop-blur-sm">
+                     <th className="px-6 py-4">Modelo</th>
+                     <th className="px-6 py-4">Patr.</th>
+                     <th className="px-6 py-4">UtilizaÃ§Ã£o</th>
+                     <th className="px-6 py-4 text-center">JurÃ­dico</th>
+                     <th className="px-6 py-4 text-right">OcupaÃ§Ã£o</th>
+                  </tr>
+               </thead>
+               <tbody className="divide-y divide-gray-200">
+                  {Object.entries(data?.imoveis || {}).map(([type, stats]: [string, any], i: number) => (
+                     <tr key={i} className="hover:bg-white transition-all group bg-transparent">
+                        <td className="px-6 py-5">
+                           <div className="flex items-center gap-3">
+                              <div className="w-2 h-2 bg-[#007AFF] rounded-full" />
+                              <span className="text-[14px] font-bold text-black uppercase tracking-tight">{type}</span>
+                           </div>
+                        </td>
+                        <td className="px-6 text-[12px] font-semibold text-[#8E8E93] tabular-nums">{stats.total} UN</td>
+                        <td className="px-6">
+                           <div className="flex items-center gap-5">
+                              <div className="flex-1 h-2 bg-gray-200 rounded-full overflow-hidden max-w-[80px]">
+                                 <div className="h-full bg-[#34C759]" style={{ width: `${stats.ocupacao}%` }} />
+                              </div>
+                              <span className="tabular-nums font-bold text-black text-[13px]">{stats.ocupacao}%</span>
+                           </div>
+                        </td>
+                        <td className="px-6 text-center text-[12px] font-bold">
+                           <span className={stats.juridico > 0 ? 'text-[#FF3B30]' : 'text-[#34C759]'}>
+                              {stats.juridico > 0 ? `${stats.juridico}` : 'OK'}
+                           </span>
+                        </td>
+                        <td className="px-6 text-right font-bold tabular-nums text-black text-[15px]">
+                           {stats.ocupados || 0} <span className="text-[#C7C7CC] mx-0.5">/</span> {stats.total}
+                        </td>
+                     </tr>
+                  ))}
+               </tbody>
+            </table>
+         </div>
+      </div>
+    </div>
+  );
+}
+
+// Sub-components
+const LoadingState = ({ text }: { text: string }) => (
+  <div className="w-full h-[70vh] flex flex-col items-center justify-center gap-8 bg-white">
+     <div className="relative">
+        <div className="w-20 h-20 border-[6px] border-[#F2F2F7] border-t-[#007AFF] rounded-full animate-spin" />
+        <div className="absolute inset-0 flex items-center justify-center">
+           <Activity className="w-8 h-8 text-[#007AFF] animate-pulse" />
+        </div>
+     </div>
+     <p className="text-[14px] font-bold text-[#8E8E93] uppercase tracking-[0.4em]">{text}</p>
+  </div>
+);
+
+const AccessRestricted = () => (
+  <div className="min-h-[70vh] flex items-center justify-center p-8 bg-[#F2F2F7]">
+     <div className="max-w-md w-full bg-white p-12 rounded-[2.5rem] shadow-2xl text-center space-y-8">
+        <div className="w-24 h-24 bg-[#FF3B30]/10 text-[#FF3B30] rounded-full flex items-center justify-center mx-auto border border-[#FF3B30]/20">
+           <ShieldAlert className="w-12 h-12" />
+        </div>
+        <div className="space-y-4">
+           <h2 className="text-3xl font-bold text-black tracking-tight">Acesso Restrito</h2>
+           <p className="text-[15px] font-medium text-[#8E8E93] leading-relaxed">Sua conta nÃ£o possui nÃ­vel de autorizaÃ§Ã£o 'ENGENHEIRO' ou 'ADMIN' no protocolo de seguranÃ§a da Vale.</p>
+        </div>
+        <Link href="/" className="inline-block px-10 py-4 bg-black text-white rounded-2xl font-bold hover:bg-slate-800 transition-all">Retornar ao InÃ­cio</Link>
+     </div>
+  </div>
+);
+
+const ErrorState = ({ error }: { error: any }) => (
+  <div className="max-w-lg mx-auto mt-24 p-10 bg-white border border-[#FF3B30]/20 rounded-[2.5rem] shadow-2xl space-y-8 text-center">
+     <div className="w-20 h-20 bg-[#FF3B30]/10 text-[#FF3B30] rounded-full flex items-center justify-center mx-auto">
+        <AlertTriangle className="w-10 h-10" />
+     </div>
+     <div className="space-y-4">
+        <h3 className="text-2xl font-bold text-black">Erro de SincronizaÃ§Ã£o</h3>
+        <p className="text-[14px] font-medium text-[#8E8E93]">{error.message || 'Verifique sua conexÃ£o com o servidor de BI.'}</p>
+     </div>
+     <button onClick={() => window.location.reload()} className="w-full py-5 bg-[#007AFF] text-white rounded-2xl text-[16px] font-bold hover:bg-[#0062CC] transition-all">Tentar Reconectar</button>
+  </div>
+);

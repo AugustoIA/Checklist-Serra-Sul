@@ -118,33 +118,56 @@ export const generateSchoolInspectionPDF = (inspection: any) => {
     const imgWidth = 85;
     const imgHeight = 60;
 
+    // Helper to render evidence block
+    const renderEvidence = (evData: any, x: number, y: number, label: string, color: [number, number, number]) => {
+      const isStructured = typeof evData === 'object' && evData !== null;
+      const url = isStructured ? evData.url : evData;
+      const local = isStructured ? evData.local : null;
+      const comentario = isStructured ? evData.comentario : null;
+
+      try {
+        doc.addImage(url, 'JPEG', x, y, imgWidth, imgHeight);
+        doc.setFontSize(7);
+        doc.setFont('helvetica', 'bold');
+        doc.setTextColor(...color);
+        doc.text(label, x, y + imgHeight + 4);
+        
+        doc.setTextColor(15, 23, 42); // Back to Slate 900
+        let textY = y + imgHeight + 8;
+        
+        if (local) {
+          doc.setFont('helvetica', 'bold');
+          doc.text(`LOCAL: ${local.toUpperCase()}`, x, textY);
+          textY += 3.5;
+        }
+        
+        if (comentario) {
+          doc.setFont('helvetica', 'italic');
+          const lines = doc.splitTextToSize(`Obs: ${comentario}`, imgWidth);
+          doc.text(lines, x, textY);
+          textY += lines.length * 3.5;
+        }
+
+        return textY - (y + imgHeight + 20); // Return height consumed beyond images
+      } catch (e) {
+        console.error(`Failed to add image: ${label}`, e);
+        return 0;
+      }
+    };
+
+    let extraHeight = 0;
+
     // Before Photos (First one)
     if (item.fotos_antes && item.fotos_antes.length > 0) {
-       try {
-         doc.addImage(item.fotos_antes[0], 'JPEG', 15, currentY, imgWidth, imgHeight);
-         doc.setFontSize(7);
-         doc.setFont('helvetica', 'bold');
-         doc.text('EVIDÊNCIA: ANTES', 15, currentY + imgHeight + 5);
-       } catch (e) {
-         console.error('Image Antest failed', e);
-       }
+       extraHeight = Math.max(extraHeight, renderEvidence(item.fotos_antes[0], 15, currentY, 'EVIDÊNCIA: ANTES (PROBLEMA)', [15, 23, 42]));
     }
 
     // After Photos (First one)
     if (item.concluido && item.fotos_depois && item.fotos_depois.length > 0) {
-       try {
-         doc.addImage(item.fotos_depois[0], 'JPEG', (pageWidth / 2) + 5, currentY, imgWidth, imgHeight);
-         doc.setFontSize(7);
-         doc.setFont('helvetica', 'bold');
-         doc.setTextColor(16, 185, 129); // Green
-         doc.text('EVIDÊNCIA: DEPOIS (RESOLVIDO)', (pageWidth / 2) + 5, currentY + imgHeight + 5);
-         doc.setTextColor(15, 23, 42);
-       } catch (e) {
-         console.error('Image Depois failed', e);
-       }
+       extraHeight = Math.max(extraHeight, renderEvidence(item.fotos_depois[0], (pageWidth / 2) + 5, currentY, 'EVIDÊNCIA: DEPOIS (RESOLVIDO)', [16, 185, 129]));
     }
 
-    currentY += imgHeight + 20;
+    currentY += imgHeight + 20 + extraHeight;
   });
 
   // 4. FOOTER (PAGINAÇÃO)

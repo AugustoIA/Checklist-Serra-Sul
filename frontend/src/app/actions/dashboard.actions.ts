@@ -122,13 +122,41 @@ export async function fetchDashboardStats(filters?: { year?: number; month?: num
         supplyStats: await calculateSupplyStats(supabase, filters),
         fieldStats: await calculateFieldStats(supabase, filters),
         avgProgressFisico: calculateAvgProgress(osData),
-        sectorStats: calculateSectorStats(osData)
+        sectorStats: calculateSectorStats(osData),
+        pipelineStats: calculatePipeline(checklistsAll, osData),
+        criticalAlerts: calculateCriticalAlerts(osData)
       } 
     };
   } catch (error: any) {
     console.error('SERVER ACTION ERROR:', error);
     return { success: false, error: error.message || 'Falha ao conectar ao Supabase.', data: null };
   }
+}
+
+function calculatePipeline(checklists: any[], osData: any[]) {
+  return {
+    vistorias: (checklists || []).length,
+    agendadas: (osData || []).filter(os => os.status === 'pendente').length,
+    emObra: (osData || []).filter(os => os.status === 'andamento').length,
+    entregues: (osData || []).filter(os => os.status === 'finalizada').length
+  };
+}
+
+function calculateCriticalAlerts(osData: any[]) {
+  const now = new Date();
+  const atrasadas = (osData || []).filter(os => {
+    if (os.status === 'finalizada') return false;
+    // Mock simples: O.S. abertas há mais de 20 dias e não finalizadas entram em alerta
+    const created = new Date(os.created_at);
+    const diffDays = Math.floor((now.getTime() - created.getTime()) / (1000 * 3600 * 24));
+    return diffDays > 20;
+  });
+
+  return {
+    atrasos: atrasadas.length,
+    orcamentoEstourado: 0, // Mock for interface
+    climaDelay: 0 // Fetch do RDO já existe em fieldStats.diasDesvio
+  };
 }
 
 function calculateSectorStats(osData: any[]) {

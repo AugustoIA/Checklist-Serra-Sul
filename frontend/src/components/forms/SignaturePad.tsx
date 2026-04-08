@@ -56,7 +56,7 @@ export const SignaturePad = ({ onSave, defaultValue, label, variant = 'light' }:
   return (
     <div className="space-y-3">
       <div className="flex items-center justify-between">
-        <label className={`text-[10px] font-black uppercase tracking-widest flex items-center gap-2 ${variant === 'dark' ? 'text-slate-400' : 'text-slate-400'}`}>
+        <label className={`text-[10px] font-bold uppercase tracking-widest flex items-center gap-2 ${variant === 'dark' ? 'text-slate-400' : 'text-slate-400'}`}>
           {label}
         </label>
         <button

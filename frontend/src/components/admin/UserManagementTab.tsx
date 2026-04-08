@@ -20,7 +20,7 @@ const ROLES = [
 
 function RoleBadge({ role }: { role: string }) {
   const r = ROLES.find(x => x.value === role) || { label: role, color: 'bg-slate-100 text-slate-500' };
-  return <span className={`px-2.5 py-1 rounded-full text-[10px] font-black uppercase tracking-wider ${r.color}`}>{r.label}</span>;
+  return <span className={`px-2.5 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider ${r.color}`}>{r.label}</span>;
 }
 
 export function UserManagementTab() {
@@ -106,7 +106,7 @@ export function UserManagementTab() {
       {/* Header */}
       <div className="flex items-center justify-between">
         <div className="space-y-1">
-          <h3 className="text-2xl font-black text-slate-800 italic uppercase flex items-center gap-3">
+          <h3 className="text-2xl font-bold text-slate-800 italic uppercase flex items-center gap-3">
             <Users className="w-7 h-7 text-brand-gold" /> Gestão de Usuários
           </h3>
           <p className="text-slate-400 text-xs font-bold uppercase tracking-widest">
@@ -115,7 +115,7 @@ export function UserManagementTab() {
         </div>
         <button
           onClick={() => setShowCreateForm(!showCreateForm)}
-          className="flex items-center gap-2 px-5 py-3 bg-brand-dark text-white rounded-2xl font-black text-xs hover:bg-black transition-all active:scale-95"
+          className="flex items-center gap-2 px-5 py-3 bg-brand-dark text-white rounded-2xl font-bold text-xs hover:bg-black transition-all active:scale-95"
         >
           <Plus className="w-4 h-4" /> Novo Usuário
         </button>
@@ -129,7 +129,7 @@ export function UserManagementTab() {
             : 'bg-rose-50 border-rose-100 text-rose-700'
         }`}>
           {feedback.type === 'ok' ? <CheckCircle className="w-4 h-4 flex-shrink-0" /> : <AlertCircle className="w-4 h-4 flex-shrink-0" />}
-          <p className="text-xs font-black">{feedback.msg}</p>
+          <p className="text-xs font-bold">{feedback.msg}</p>
         </div>
       )}
 
@@ -137,12 +137,12 @@ export function UserManagementTab() {
       {showCreateForm && (
         <div className="bg-slate-50 border border-slate-200 rounded-3xl p-6 space-y-5 animate-in slide-in-from-top-2 duration-200">
           <div className="flex items-center justify-between">
-            <h4 className="font-black text-slate-800 text-sm uppercase italic">Novo Usuário</h4>
+            <h4 className="font-bold text-slate-800 text-sm uppercase italic">Novo Usuário</h4>
             <button onClick={() => setShowCreateForm(false)}><X className="w-4 h-4 text-slate-400" /></button>
           </div>
           <div className="grid grid-cols-2 gap-4">
             <div className="space-y-1.5">
-              <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Nome</label>
+              <label className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Nome</label>
               <input
                 type="text" value={form.first_name}
                 onChange={(e) => setForm({ ...form, first_name: e.target.value })}
@@ -151,7 +151,7 @@ export function UserManagementTab() {
               />
             </div>
             <div className="space-y-1.5">
-              <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Sobrenome</label>
+              <label className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Sobrenome</label>
               <input
                 type="text" value={form.last_name}
                 onChange={(e) => setForm({ ...form, last_name: e.target.value })}
@@ -160,7 +160,7 @@ export function UserManagementTab() {
               />
             </div>
             <div className="space-y-1.5">
-              <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Senha de Acesso</label>
+              <label className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Senha de Acesso</label>
               <div className="relative">
                 <input
                   type={showPw ? 'text' : 'password'} value={form.password}
@@ -174,7 +174,7 @@ export function UserManagementTab() {
               </div>
             </div>
             <div className="space-y-1.5">
-              <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Perfil de Acesso</label>
+              <label className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Perfil de Acesso</label>
               <div className="relative">
                 <select
                   value={form.role}
@@ -190,7 +190,7 @@ export function UserManagementTab() {
           <button
             onClick={handleCreate}
             disabled={isPending}
-            className="w-full py-4 bg-brand-green text-white rounded-2xl font-black text-sm flex items-center justify-center gap-2 hover:bg-emerald-600 transition-all active:scale-[0.98] disabled:opacity-50"
+            className="w-full py-4 bg-brand-green text-white rounded-2xl font-bold text-sm flex items-center justify-center gap-2 hover:bg-emerald-600 transition-all active:scale-[0.98] disabled:opacity-50"
           >
             {isPending ? <Loader2 className="w-4 h-4 animate-spin" /> : <Plus className="w-4 h-4" />}
             Criar Usuário
@@ -217,9 +217,9 @@ export function UserManagementTab() {
                 {/* Identidade */}
                 <div className="space-y-1 min-w-0 flex-1">
                   <div className="flex items-center gap-2 flex-wrap">
-                    <p className="font-black text-slate-800 text-sm">{u.full_name}</p>
+                    <p className="font-bold text-slate-800 text-sm">{u.full_name}</p>
                     <RoleBadge role={u.role} />
-                    {!u.is_active && <span className="px-2 py-0.5 bg-rose-100 text-rose-600 text-[9px] font-black rounded-full uppercase">Bloqueado</span>}
+                    {!u.is_active && <span className="px-2 py-0.5 bg-rose-100 text-rose-600 text-[9px] font-bold rounded-full uppercase">Bloqueado</span>}
                   </div>
                   <p className="text-[11px] text-slate-400 font-mono truncate">{u.email}</p>
                 </div>
@@ -231,7 +231,7 @@ export function UserManagementTab() {
                     value={u.role}
                     onChange={(e) => handleRoleChange(u.id, e.target.value)}
                     disabled={isPending}
-                    className="text-[10px] font-black bg-white border border-slate-100 rounded-xl px-3 py-2 outline-none cursor-pointer"
+                    className="text-[10px] font-bold bg-white border border-slate-100 rounded-xl px-3 py-2 outline-none cursor-pointer"
                   >
                     {ROLES.map(r => <option key={r.value} value={r.value}>{r.label}</option>)}
                   </select>
@@ -285,7 +285,7 @@ export function UserManagementTab() {
                   <button
                     onClick={() => handleChangePw(u.id)}
                     disabled={isPending}
-                    className="px-4 py-2.5 bg-brand-green text-white text-xs font-black rounded-xl hover:bg-emerald-600 transition-all flex items-center gap-1.5"
+                    className="px-4 py-2.5 bg-brand-green text-white text-xs font-bold rounded-xl hover:bg-emerald-600 transition-all flex items-center gap-1.5"
                   >
                     {isPending ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Key className="w-3.5 h-3.5" />}
                     Salvar

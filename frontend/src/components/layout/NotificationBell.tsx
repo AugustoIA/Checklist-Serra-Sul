@@ -10,8 +10,7 @@ import {
   X, 
   ChevronRight,
   ShieldAlert,
-  Loader2,
-  Link as LinkIcon
+  Loader2
 } from 'lucide-react';
 import Link from 'next/link';
 import { fetchUserNotifications, markAsRead, subscribeUser } from '@/app/actions/notifications.actions';
@@ -28,9 +27,17 @@ export const NotificationBell = () => {
   const router = useRouter();
 
   const loadNotifications = useCallback(async () => {
-    const data = await fetchUserNotifications();
-    setNotifications(data || []);
-    setLoading(false);
+    try {
+      setLoading(true);
+      const data = await fetchUserNotifications();
+      if (Array.isArray(data)) {
+        setNotifications(data);
+      }
+    } catch (err) {
+      console.error('[NotificationBell] Load failed:', err);
+    } finally {
+      setLoading(false);
+    }
   }, []);
 
   useEffect(() => {
@@ -97,11 +104,13 @@ export const NotificationBell = () => {
     <div className="relative">
       <button 
         onClick={() => setIsOpen(!isOpen)}
-        className="relative p-3 bg-slate-50 text-slate-400 hover:text-slate-800 hover:bg-slate-100 rounded-2xl transition-all group"
+        className={`relative p-2 rounded-xl transition-all group ${
+          isOpen ? 'bg-slate-100 text-slate-800' : 'bg-slate-50 text-slate-400 hover:text-slate-600'
+        }`}
       >
-        <Bell className={`w-6 h-6 transition-transform ${isOpen ? 'rotate-12' : 'group-hover:scale-110'}`} />
+        <Bell className="w-5 h-5 transition-transform" />
         {unreadCount > 0 && (
-          <span className="absolute top-2 right-2 w-5 h-5 bg-rose-500 text-white text-[10px] font-black rounded-full flex items-center justify-center border-2 border-white shadow-sm animate-pulse">
+          <span className="absolute -top-1.5 -right-1.5 w-4 h-4 bg-rose-500 text-white text-[9px] font-bold rounded-full flex items-center justify-center border-2 border-white shadow-sm">
             {unreadCount}
           </span>
         )}
@@ -113,36 +122,36 @@ export const NotificationBell = () => {
             className="fixed inset-0 z-40 bg-transparent" 
             onClick={() => setIsOpen(false)} 
           />
-          <div className="absolute right-0 mt-4 w-[380px] bg-white rounded-3xl border border-slate-200 shadow-2xl z-50 overflow-hidden animate-in fade-in zoom-in slide-in-from-top-4 duration-300">
+          <div className="absolute right-0 mt-3 w-screen max-w-[380px] bg-white rounded-lg border border-slate-200 shadow-2xl z-50 overflow-hidden animate-in fade-in slide-in-from-top-2 duration-200">
             {/* Header */}
-            <div className="p-6 border-b border-slate-100 flex items-center justify-between bg-slate-50/50">
-              <div className="space-y-1">
-                <h3 className="text-sm font-black text-slate-800 uppercase tracking-widest">Alertas de Obra</h3>
-                <p className="text-[10px] text-slate-500 font-medium">Você possui {unreadCount} mensagens novas.</p>
+            <div className="p-4 border-b border-slate-100 flex items-center justify-between bg-slate-900">
+              <div className="space-y-0.5">
+                <h3 className="text-[10px] font-black text-white uppercase tracking-[0.2em]">Centro de Alertas</h3>
+                <p className="text-[9px] text-slate-400 font-bold uppercase tracking-widest">{unreadCount} pendências ativas</p>
               </div>
               <button 
                 onClick={() => setIsOpen(false)}
-                className="p-1.5 hover:bg-slate-200 rounded-lg transition-colors"
+                className="p-1.5 hover:bg-white/10 rounded transition-colors"
               >
                 <X className="w-4 h-4 text-slate-400" />
               </button>
             </div>
 
             {/* List */}
-            <div className="max-h-[400px] overflow-y-auto divide-y divide-slate-100 bg-white">
+            <div className="max-h-[70vh] md:max-h-[420px] overflow-y-auto scroll-smooth overscroll-contain divide-y divide-slate-50 bg-white custom-scrollbar">
               {loading ? (
-                <div className="p-10 flex flex-col items-center justify-center gap-4">
-                  <Loader2 className="w-8 h-8 text-brand-green animate-spin" />
-                  <p className="text-xs font-bold text-slate-400">Consultando central...</p>
+                <div className="p-8 flex flex-col items-center justify-center gap-3">
+                  <Loader2 className="w-6 h-6 text-brand-green animate-spin" />
+                  <p className="text-[10px] font-bold text-slate-400">Sincronizando...</p>
                 </div>
               ) : notifications.length === 0 ? (
-                <div className="p-10 flex flex-col items-center justify-center gap-4 text-center">
-                  <div className="w-16 h-16 bg-slate-50 rounded-full flex items-center justify-center text-slate-300">
-                    <Search className="w-8 h-8" />
+                <div className="p-8 flex flex-col items-center justify-center gap-3 text-center">
+                  <div className="w-12 h-12 bg-slate-50 rounded-full flex items-center justify-center text-slate-200">
+                    <Search className="w-6 h-6" />
                   </div>
-                  <div className="space-y-1">
-                    <p className="text-sm font-bold text-slate-800">Nada por enquanto!</p>
-                    <p className="text-xs text-slate-400">Você está em dia com todas as atualizações.</p>
+                  <div className="space-y-0.5">
+                    <p className="text-xs font-bold text-slate-800">Sem notificações</p>
+                    <p className="text-[10px] text-slate-400">Tudo em ordem por aqui.</p>
                   </div>
                 </div>
               ) : (
@@ -150,25 +159,25 @@ export const NotificationBell = () => {
                   <div 
                     key={n.id}
                     onClick={() => handleMarkRead(n.id, n.link)}
-                    className={`p-5 flex items-start gap-4 hover:bg-slate-50/80 cursor-pointer transition-colors group ${!n.is_read ? 'bg-brand-green/[0.02]' : ''}`}
+                    className={`p-4 flex items-start gap-3 hover:bg-slate-50/80 cursor-pointer transition-all active:scale-[0.99] group ${!n.is_read ? 'bg-emerald-50/10' : ''}`}
                   >
-                    <div className="mt-1 shrink-0 p-2 bg-slate-100 rounded-xl group-hover:bg-white transition-colors">
+                    <div className={`mt-0.5 shrink-0 p-2 rounded-lg transition-colors ${!n.is_read ? 'bg-emerald-50' : 'bg-slate-100'}`}>
                       {getIcon(n.type)}
                     </div>
-                    <div className="flex-1 space-y-1 mt-1">
+                    <div className="flex-1 space-y-1">
                       <div className="flex items-center justify-between">
-                        <p className={`text-xs font-black uppercase tracking-tight ${!n.is_read ? 'text-slate-900' : 'text-slate-500'}`}>
+                        <p className={`text-[11px] font-black uppercase tracking-tight ${!n.is_read ? 'text-slate-900 font-black' : 'text-slate-500 font-bold'}`}>
                           {n.title}
                         </p>
-                        <span className="text-[9px] font-bold text-slate-400 uppercase italic">
+                        <span className="text-[8px] font-black text-slate-300 uppercase tracking-widest bg-slate-50 px-1.5 py-0.5 rounded">
                           {new Date(n.created_at).toLocaleDateString('pt-BR', {day: '2-digit', month: '2-digit'})}
                         </span>
                       </div>
-                      <p className={`text-xs font-medium leading-relaxed ${!n.is_read ? 'text-slate-600' : 'text-slate-400'}`}>
+                      <p className={`text-[11px] font-medium leading-[1.5] ${!n.is_read ? 'text-slate-700' : 'text-slate-400'}`}>
                         {n.message}
                       </p>
                       {n.link && (
-                        <div className="pt-2 flex items-center gap-1 text-[10px] font-black text-brand-green uppercase tracking-widest italic group-hover:translate-x-1 transition-transform">
+                        <div className="pt-2 flex items-center gap-1 text-[9px] font-black text-emerald-600 uppercase tracking-[0.1em] group-hover:gap-1.5 transition-all">
                           Ver Detalhes
                           <ChevronRight className="w-3 h-3" />
                         </div>
@@ -181,27 +190,22 @@ export const NotificationBell = () => {
 
             {/* Footer / Permission Prompt */}
             {permission !== 'granted' && (
-              <div className="p-6 bg-brand-gold/10 border-t border-brand-gold/20 space-y-3">
-                <div className="flex items-start gap-3">
-                  <div className="p-1.5 bg-brand-gold rounded-lg">
-                    <Info className="w-3.5 h-3.5 text-slate-900" />
-                  </div>
-                  <p className="text-[10px] font-bold text-slate-800 italic leading-tight">
-                    Deseja receber alertas importantes direto no seu celular (Push)? Ative abaixo:
-                  </p>
-                </div>
+              <div className="p-4 bg-brand-gold/5 border-t border-brand-gold/10 space-y-2">
+                <p className="text-[9px] font-bold text-slate-600 leading-tight">
+                  Ativar alertas diretos no celular?
+                </p>
                 <button 
                   onClick={handleSubscribe}
-                  className="w-full py-3 bg-brand-gold text-slate-900 rounded-xl text-xs font-black uppercase tracking-widest hover:bg-yellow-500 transition-colors shadow-sm"
+                  className="w-full py-2 bg-brand-gold text-slate-900 rounded-lg text-[10px] font-bold uppercase tracking-wider hover:bg-yellow-500 transition-colors shadow-sm"
                 >
                   Ativar Notificações 📱
                 </button>
               </div>
             )}
             
-            <div className="px-6 py-4 bg-slate-50 border-t border-slate-100 text-center">
-              <Link href="/notificacoes" className="text-[10px] font-black text-slate-400 hover:text-brand-green transition-colors uppercase tracking-widest">
-                Abrir Central Completa
+            <div className="px-4 py-3 bg-slate-50 border-t border-slate-50 text-center">
+              <Link href="/notificacoes" className="text-[9px] font-bold text-slate-400 hover:text-brand-green transition-colors uppercase tracking-wider">
+                Ver todos
               </Link>
             </div>
           </div>

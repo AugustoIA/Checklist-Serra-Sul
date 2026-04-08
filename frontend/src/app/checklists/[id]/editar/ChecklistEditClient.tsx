@@ -25,7 +25,7 @@ export default function ChecklistEditClient() {
         <div className="p-4 bg-rose-50 rounded-2xl">
           <AlertCircle className="w-12 h-12 text-rose-500" />
         </div>
-        <h2 className="text-2xl font-black text-slate-800 tracking-tight">Checklist não encontrado</h2>
+        <h2 className="text-2xl font-bold text-slate-800 tracking-tight">Checklist não encontrado</h2>
         <p className="text-slate-500 max-w-md">Não foi possível localizar os dados desta inspeção no servidor.</p>
       </div>
     );

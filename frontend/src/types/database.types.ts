@@ -129,6 +129,12 @@ export interface ISchoolInspection {
   updated_at?: string;
 }
 
+export interface ISchoolEvidence {
+  url: string;
+  local: string;
+  comentario: string;
+}
+
 export interface ISchoolInspectionItem {
   id: string;
   inspeccao_id: string;
@@ -136,9 +142,9 @@ export interface ISchoolInspectionItem {
   local: string;
   descricao_problema: string;
   data_limite: string;
-  fotos_antes: string[];
+  fotos_antes: (string | ISchoolEvidence)[];
   descricao_solucao?: string;
-  fotos_depois?: string[];
+  fotos_depois?: (string | ISchoolEvidence)[];
   data_solucao?: string;
   concluido: boolean;
   created_at: string;

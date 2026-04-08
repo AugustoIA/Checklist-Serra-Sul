@@ -8,6 +8,7 @@ import {
   PieChart as PieIcon, 
   LineChart as LineIcon,
   TrendingUp,
+  TrendingDown,
   AlertCircle,
   CheckCircle2,
   FileSpreadsheet,
@@ -84,117 +85,119 @@ export default function AIAnalyticsPage() {
     return (
       <div className="flex flex-col items-center justify-center h-[60vh] space-y-4">
         <AlertCircle className="w-16 h-16 text-rose-500" />
-        <h2 className="text-2xl font-black text-slate-800">Acesso Restrito</h2>
+        <h2 className="text-2xl font-bold text-slate-800">Acesso Restrito</h2>
         <p className="text-slate-500">Apenas administradores podem acessar o BI Inteligente.</p>
       </div>
     );
   }
 
   return (
-    <div className="space-y-10 max-w-7xl mx-auto pb-20 animate-in fade-in duration-700">
+    <div className="space-y-6 max-w-7xl mx-auto pb-10 animate-in fade-in duration-700 mt-6">
       {/* Header */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
-        <div className="space-y-1">
-          <h1 className="text-4xl font-black text-slate-900 tracking-tight flex items-center gap-3">
-            <BrainCircuit className="w-10 h-10 text-brand-green" />
+      <div className="bg-white p-4 border border-slate-200 rounded-sm shadow-sm flex items-center justify-between">
+        <div className="border-l-4 border-brand-green pl-4">
+          <h1 className="text-xl font-black text-slate-800 uppercase tracking-widest flex items-center gap-2">
+            <BrainCircuit className="w-5 h-5 text-brand-green" />
             Machine Learning BI
           </h1>
-          <p className="text-slate-500 font-medium">Faça upload de qualquer dado e deixe a I.A. criar seu Dashboard.</p>
+          <p className="text-slate-400 font-bold uppercase tracking-widest text-[9px] mt-0.5">Modelagem Universal de Dados por IA</p>
         </div>
       </div>
 
       {!result && (
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
           {/* Form Side */}
-          <div className="bg-white p-8 rounded-[2.5rem] border border-slate-200 shadow-xl space-y-8">
-            <div className="space-y-4">
-              <h3 className="text-xl font-black text-slate-800 tracking-tight">1. Envie seus dados</h3>
-              <div className="border-4 border-dashed border-slate-100 rounded-[2rem] p-10 text-center hover:border-brand-green/30 transition-all group relative">
+          <div className="bg-white p-6 rounded-sm border border-slate-200 shadow-sm space-y-6">
+            <div className="space-y-3">
+              <h3 className="text-[10px] font-black text-slate-400 uppercase tracking-widest">1. Origem dos Dados</h3>
+              <div className="border-2 border-dashed border-slate-200 rounded-sm p-6 text-center hover:border-brand-green/50 hover:bg-slate-50 transition-all group relative">
                 <input 
                   type="file" 
                   accept=".csv,.xlsx,.xls" 
                   onChange={handleFileUpload}
                   className="absolute inset-0 opacity-0 cursor-pointer"
                 />
-                <div className="flex flex-col items-center gap-4">
-                   <div className="p-5 bg-slate-50 rounded-3xl group-hover:scale-110 transition-transform duration-500">
-                     <FileSpreadsheet className="w-10 h-10 text-slate-400 group-hover:text-brand-green" />
+                <div className="flex flex-col items-center gap-3">
+                   <div className="p-3 bg-slate-100 rounded-sm group-hover:bg-brand-green/10 transition-colors">
+                     <FileSpreadsheet className="w-6 h-6 text-slate-400 group-hover:text-brand-green" />
                    </div>
-                   <div className="space-y-1">
-                     <p className="font-black text-slate-700">{file ? file.name : 'Clique ou arraste sua planilha'}</p>
-                     <p className="text-xs text-slate-400 font-bold uppercase tracking-widest">CSV, XLSX ou XLS</p>
+                   <div className="space-y-0.5">
+                     <p className="font-black text-xs text-slate-700 uppercase">{file ? file.name : 'Selecione Base de Dados'}</p>
+                     <p className="text-[9px] text-slate-400 font-black uppercase tracking-widest">.CSV, .XLSX, .XLS</p>
                    </div>
                 </div>
               </div>
             </div>
 
-            <div className="space-y-4">
-              <h3 className="text-xl font-black text-slate-800 tracking-tight">2. O que você quer saber?</h3>
+            <div className="space-y-3">
+              <h3 className="text-[10px] font-black text-slate-400 uppercase tracking-widest">2. Parâmetros Analíticos (Prompt)</h3>
               <textarea 
                 value={prompt}
                 onChange={(e) => setPrompt(e.target.value)}
-                placeholder="Ex: Identifique os produtos mais vendidos e crie uma projeção mensal... ou apenas deixe em branco para análise geral."
-                className="w-full h-32 bg-slate-50 border-none rounded-3xl p-6 text-sm font-bold text-slate-700 focus:ring-4 focus:ring-brand-green/10 outline-none resize-none"
+                placeholder="Exemplo: Fazer projeção de custos para os próximos 3 meses com base no histórico... (Opcional)"
+                className="w-full h-24 bg-slate-50 border border-slate-200 rounded-sm p-4 text-[10px] font-black uppercase tracking-widest text-slate-700 focus:border-brand-navy outline-none resize-none placeholder:text-slate-300"
               />
             </div>
 
             <button 
               onClick={startAnalysis}
               disabled={!file || loading}
-              className={`w-full py-5 rounded-2xl font-black flex items-center justify-center gap-3 transition-all shadow-lg ${
+              className={`w-full py-3 rounded-sm font-black text-[10px] uppercase tracking-widest flex items-center justify-center gap-2 transition-all ${
                 !file || loading 
-                  ? 'bg-slate-100 text-slate-400 cursor-not-allowed' 
-                  : 'bg-slate-900 text-white hover:bg-black hover:-translate-y-1 hover:shadow-brand-green/20'
+                  ? 'bg-slate-100 text-slate-400 border border-slate-200 cursor-not-allowed' 
+                  : 'bg-brand-navy text-white hover:bg-slate-800 shadow-sm border border-brand-navy'
               }`}
             >
               {loading ? (
                 <>
-                  <Loader2 className="w-6 h-6 animate-spin" />
-                  ANALISANDO PADRÕES...
+                  <Loader2 className="w-4 h-4 animate-spin" />
+                  Processando Modelo...
                 </>
               ) : (
                 <>
-                  <Zap className="w-6 h-6 text-brand-gold" />
-                  GERAR DASHBOARD INTELIGENTE
+                  <Zap className="w-4 h-4 text-brand-gold" />
+                  Gerar Dashboard
                 </>
               )}
             </button>
-            {error && <p className="text-rose-500 text-xs font-bold text-center mt-4">⚠️ {error}</p>}
+            {error && <p className="text-rose-500 text-[10px] font-black text-center mt-2 uppercase tracking-widest">Falha: {error}</p>}
           </div>
 
           {/* Tips Side */}
-          <div className="space-y-6">
-            <div className="bg-brand-dark rounded-[2.5rem] p-10 text-white relative overflow-hidden shadow-2xl">
-              <div className="relative z-10 space-y-6">
-                <div className="p-4 bg-white/10 rounded-2xl w-fit">
-                  <Sparkles className="w-8 h-8 text-brand-gold" />
-                </div>
-                <h3 className="text-3xl font-black leading-tight italic">Transforme dados brutos em inteligência de mercado.</h3>
-                <p className="text-slate-400 text-sm leading-relaxed">Nossa I.A. processa milhares de linhas em segundos para identificar correlações, tendências e anomalias que o olho humano pode ignorar.</p>
-                
-                <div className="grid grid-cols-2 gap-4 pt-6">
-                  <div className="bg-white/5 p-4 rounded-2xl border border-white/10">
-                    <p className="text-[10px] font-black text-brand-gold uppercase tracking-[0.2em] mb-1">Precisão</p>
-                    <p className="text-xl font-black">99.8%</p>
+          <div className="space-y-4">
+            <div className="bg-brand-navy rounded-sm p-6 text-white relative overflow-hidden shadow-sm border border-slate-800">
+              <div className="relative z-10 space-y-4">
+                <div className="flex items-center gap-3">
+                  <div className="p-2 bg-white/10 rounded-sm">
+                    <Sparkles className="w-4 h-4 text-brand-gold" />
                   </div>
-                  <div className="bg-white/5 p-4 rounded-2xl border border-white/10">
-                    <p className="text-[10px] font-black text-brand-gold uppercase tracking-[0.2em] mb-1">Velocidade</p>
-                    <p className="text-xl font-black">~15s/Análise</p>
+                  <h3 className="text-sm font-black uppercase tracking-widest">Inteligência de Mercado</h3>
+                </div>
+                <p className="text-slate-300 text-[10px] uppercase tracking-widest leading-relaxed">
+                  O motor de IA identifica correlações, tendências estruturais e anomalias logísticas imperceptíveis ao olho humano.
+                </p>
+                
+                <div className="grid grid-cols-2 gap-4 pt-4 mt-4 border-t border-white/10">
+                  <div>
+                    <p className="text-[8px] font-black text-brand-gold uppercase tracking-widest mb-0.5">Precisão Modelo</p>
+                    <p className="text-sm font-black tracking-widest">99.8%</p>
+                  </div>
+                  <div>
+                    <p className="text-[8px] font-black text-brand-gold uppercase tracking-widest mb-0.5">Tempo Processamento</p>
+                    <p className="text-sm font-black tracking-widest">~15s / Run</p>
                   </div>
                 </div>
               </div>
-              <div className="absolute top-0 right-0 w-80 h-80 bg-brand-green/20 blur-[120px] rounded-full -mr-40 -mt-20 opacity-50" />
             </div>
 
-            <div className="bg-white border border-slate-200 p-8 rounded-[2.5rem] space-y-4 shadow-sm">
-               <h4 className="font-black text-slate-800 flex items-center gap-2">
-                 <CheckCircle2 className="w-5 h-5 text-brand-green" />
-                 O que pode ser analisado?
+            <div className="bg-white border border-slate-200 p-6 rounded-sm shadow-sm">
+               <h4 className="text-[10px] font-black text-slate-800 uppercase tracking-widest mb-4 flex items-center gap-2">
+                 <CheckCircle2 className="w-4 h-4 text-brand-green" /> Casos de Uso Validados
                </h4>
-               <ul className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                 {['Vendas e Faturamento', 'Gestão de Estoques', 'Planilhas de RH', 'Custos de Obra', 'Performance de Time', 'Dados Financeiros'].map((item, i) => (
-                   <li key={i} className="flex items-center gap-2 text-xs font-bold text-slate-500 bg-slate-50 p-3 rounded-xl border border-slate-100">
-                     <ArrowRight className="w-3 h-3 text-brand-gold" />
+               <ul className="grid grid-cols-1 md:grid-cols-2 gap-2">
+                 {['Custos Logísticos', 'Gestão de Insumos', 'Produtividade de Equipe', 'Auditoria Financeira', 'Projeção de Obras', 'Health Score'].map((item, i) => (
+                   <li key={i} className="flex items-center gap-2 text-[9px] font-black text-slate-600 bg-slate-50 p-2 rounded-sm border border-slate-100 uppercase tracking-widest">
+                     <ArrowRight className="w-2.5 h-2.5 text-brand-gold flex-shrink-0" />
                      {item}
                    </li>
                  ))}
@@ -206,53 +209,51 @@ export default function AIAnalyticsPage() {
 
       {/* Result Dashboard */}
       {result && (
-        <div className="space-y-10 animate-in slide-in-from-bottom-10 duration-1000">
-          <div className="flex flex-col md:flex-row md:items-center justify-between gap-6 border-b border-slate-200 pb-8">
-            <div className="space-y-1">
-              <h2 className="text-3xl font-black text-slate-900 tracking-tight italic">{result.title}</h2>
-              <p className="text-slate-500 font-bold">{result.description}</p>
+        <div className="space-y-6 animate-in slide-in-from-bottom-10 duration-1000">
+          <div className="flex flex-col md:flex-row md:items-center justify-between gap-6 bg-white p-6 border border-slate-200 rounded-sm shadow-sm">
+            <div className="border-l-4 border-brand-green pl-4">
+              <h2 className="text-xl font-black text-slate-900 tracking-widest uppercase">{result.title}</h2>
+              <p className="text-slate-500 font-black text-[9px] uppercase tracking-widest mt-1">{result.description}</p>
             </div>
             <button 
               onClick={() => setResult(null)}
-              className="px-6 py-3 bg-white border border-slate-200 rounded-2xl font-black text-xs text-slate-600 hover:bg-slate-50 transition-all flex items-center gap-2"
+              className="px-4 py-2 bg-slate-50 border border-slate-200 rounded-sm font-black text-[9px] uppercase tracking-widest text-slate-600 hover:bg-slate-100 transition-all flex items-center gap-2"
             >
               Nova Análise
-              <ArrowRight className="w-4 h-4" />
+              <ArrowRight className="w-3 h-3" />
             </button>
           </div>
 
           {/* KPIs */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
             {result.kpis?.map((kpi: any, i: number) => (
-              <div key={i} className="bg-white p-8 rounded-[2rem] border border-slate-200 shadow-xl group hover:-translate-y-2 transition-all duration-500">
-                <div className="space-y-4">
-                  <div className="flex items-center justify-between">
-                    <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest">{kpi.label}</p>
-                    {kpi.trend === 'up' ? (
-                      <TrendingUp className="w-4 h-4 text-emerald-500" />
-                    ) : kpi.trend === 'down' ? (
-                      <TrendingUp className="w-4 h-4 text-rose-500 rotate-180" />
-                    ) : null}
-                  </div>
-                  <h3 className="text-3xl font-black text-slate-900 group-hover:text-brand-green transition-colors leading-none">{kpi.value}</h3>
+              <div key={i} className="bg-white p-4 rounded-sm border border-slate-200 shadow-sm transition-all group">
+                <div className="flex items-center justify-between mb-2">
+                  <p className="text-[8px] font-black text-slate-400 uppercase tracking-widest">{kpi.label}</p>
+                  {kpi.trend === 'up' ? (
+                    <div className="p-1 bg-emerald-50 rounded-sm"><TrendingUp className="w-3 h-3 text-emerald-500" /></div>
+                  ) : kpi.trend === 'down' ? (
+                    <div className="p-1 bg-rose-50 rounded-sm"><TrendingDown className="w-3 h-3 text-rose-500" /></div>
+                  ) : null}
                 </div>
+                <h3 className="text-xl font-black text-slate-800 tracking-tight leading-none truncate" title={kpi.value}>{kpi.value}</h3>
               </div>
             ))}
           </div>
 
           {/* Charts Grid */}
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
             {result.charts?.map((chart: any, i: number) => (
-              <div key={i} className="bg-white p-10 rounded-[3rem] border border-slate-200 shadow-2xl space-y-8">
-                <div className="flex items-center justify-between">
-                  <h4 className="text-xl font-black text-slate-800 tracking-tight flex items-center gap-3 italic">
-                    {chart.type === 'pie' ? <PieIcon className="w-5 h-5 text-brand-gold" /> : 
-                     chart.type === 'line' ? <LineIcon className="w-5 h-5 text-brand-green" /> : 
-                     <BarChart3 className="w-5 h-5 text-blue-600" />}
+              <div key={i} className="bg-white p-6 rounded-sm border border-slate-200 shadow-sm flex flex-col">
+                <div className="mb-6">
+                  <h4 className="text-[10px] font-black text-slate-800 uppercase tracking-widest flex items-center gap-2">
+                    {chart.type === 'pie' ? <PieIcon className="w-4 h-4 text-brand-gold" /> : 
+                     chart.type === 'line' ? <LineIcon className="w-4 h-4 text-brand-green" /> : 
+                     <BarChart3 className="w-4 h-4 text-blue-600" />}
                     {chart.title}
                   </h4>
                 </div>
-                <div className="h-[300px] w-full">
+                <div className="h-[250px] w-full flex-1">
                   <ResponsiveContainer width="100%" height="100%">
                     {chart.type === 'pie' ? (
                       <PieChart>
@@ -262,9 +263,8 @@ export default function AIAnalyticsPage() {
                           cy="50%"
                           labelLine={false}
                           label={({ name, percent }) => `${(percent * 100).toFixed(0)}%`}
-                          outerRadius={100}
-                          innerRadius={60}
-                          fill="#8884d8"
+                          outerRadius={80}
+                          innerRadius={40}
                           dataKey="value"
                           stroke="none"
                         >
@@ -272,24 +272,24 @@ export default function AIAnalyticsPage() {
                             <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
                           ))}
                         </Pie>
-                        <Tooltip contentStyle={{borderRadius: '1rem', border: 'none', boxShadow: '0 10px 15px -3px rgb(0 0 0 / 0.1)'}} />
-                        <Legend iconType="circle" />
+                        <Tooltip contentStyle={{borderRadius: '0.125rem', padding: '8px', fontSize: '10px', textTransform: 'uppercase', fontWeight: '900', border: '1px solid #e2e8f0', boxShadow: 'none'}} />
+                        <Legend iconType="square" wrapperStyle={{fontSize: '9px', fontWeight: '900', textTransform: 'uppercase'}} />
                       </PieChart>
                     ) : chart.type === 'line' ? (
                       <LineChart data={chart.data}>
                         <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#f1f5f9" />
-                        <XAxis dataKey="name" fontSize={10} fontWeight="black" axisLine={false} tickLine={false} />
-                        <YAxis fontSize={10} fontWeight="black" axisLine={false} tickLine={false} />
-                        <Tooltip contentStyle={{borderRadius: '1rem', border: 'none', boxShadow: '0 10px 15px -3px rgb(0 0 0 / 0.1)'}} />
-                        <Line type="monotone" dataKey="value" stroke="#007E7A" strokeWidth={4} dot={{r: 6, fill: '#007E7A', strokeWidth: 3, stroke: '#fff'}} />
+                        <XAxis dataKey="name" fontSize={9} fontWeight="900" textAnchor="end" height={40} angle={-45} tick={{fill: '#94a3b8'}} axisLine={false} tickLine={false} />
+                        <YAxis fontSize={9} fontWeight="900" tick={{fill: '#94a3b8'}} width={35} axisLine={false} tickLine={false} />
+                        <Tooltip contentStyle={{borderRadius: '0.125rem', padding: '8px', fontSize: '10px', textTransform: 'uppercase', fontWeight: '900', border: '1px solid #e2e8f0', boxShadow: 'none'}} />
+                        <Line type="monotone" dataKey="value" stroke="#007E7A" strokeWidth={2} dot={{r: 3, fill: '#007E7A', strokeWidth: 1, stroke: '#fff'}} activeDot={{r: 5}} />
                       </LineChart>
                     ) : (
                       <BarChart data={chart.data}>
                         <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#f1f5f9" />
-                        <XAxis dataKey="name" fontSize={10} fontWeight="black" axisLine={false} tickLine={false} />
-                        <YAxis fontSize={10} fontWeight="black" axisLine={false} tickLine={false} />
-                        <Tooltip contentStyle={{borderRadius: '1rem', border: 'none', boxShadow: '0 10px 15px -3px rgb(0 0 0 / 0.1)'}} />
-                        <Bar dataKey="value" fill="#007E7A" radius={[8, 8, 0, 0]} />
+                        <XAxis dataKey="name" fontSize={9} fontWeight="900" textAnchor="end" height={40} angle={-45} tick={{fill: '#94a3b8'}} axisLine={false} tickLine={false} />
+                        <YAxis fontSize={9} fontWeight="900" tick={{fill: '#94a3b8'}} width={35} axisLine={false} tickLine={false} />
+                        <Tooltip contentStyle={{borderRadius: '0.125rem', padding: '8px', fontSize: '10px', textTransform: 'uppercase', fontWeight: '900', border: '1px solid #e2e8f0', boxShadow: 'none'}} />
+                        <Bar dataKey="value" fill="#007E7A" radius={[2, 2, 0, 0]} />
                       </BarChart>
                     )}
                   </ResponsiveContainer>
@@ -299,19 +299,16 @@ export default function AIAnalyticsPage() {
           </div>
 
           {/* Deep Insight */}
-          <div className="bg-slate-900 p-12 rounded-[3.5rem] text-white space-y-8 relative overflow-hidden shadow-2xl">
-            <div className="relative z-10 space-y-6">
-              <div className="flex items-center gap-4">
-                <div className="p-3 bg-brand-green rounded-2xl">
-                   <Sparkles className="w-6 h-6 text-white" />
-                </div>
-                <h3 className="text-2xl font-black tracking-tight italic">Análise Profunda da I.A.</h3>
+          <div className="bg-slate-50 border border-slate-200 p-6 rounded-sm space-y-4 shadow-sm border-l-4 border-l-brand-gold">
+            <div className="flex items-center gap-3">
+              <div className="p-2 bg-brand-gold border border-amber-500 rounded-sm">
+                 <Sparkles className="w-4 h-4 text-slate-900" />
               </div>
-              <p className="text-slate-300 text-lg leading-relaxed font-medium italic">
-                "{result.insight}"
-              </p>
+              <h3 className="text-[10px] font-black text-slate-800 uppercase tracking-widest">Súmula Executiva (IA Insight)</h3>
             </div>
-            <div className="absolute bottom-0 right-0 w-96 h-96 bg-brand-gold/10 blur-[120px] rounded-full -mr-32 -mb-32" />
+            <p className="text-slate-600 text-sm font-bold leading-relaxed pl-2 border-l-2 border-slate-200">
+              {result.insight}
+            </p>
           </div>
         </div>
       )}

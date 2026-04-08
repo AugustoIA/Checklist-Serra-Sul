@@ -36,6 +36,17 @@ interface DashboardStats {
     pendentes: number;
   };
   financialComparison: Array<{ name: string; planejado: number; realizado: number }>;
+  pipelineStats: {
+    vistorias: number;
+    agendadas: number;
+    emObra: number;
+    entregues: number;
+  };
+  criticalAlerts: {
+    atrasos: number;
+    orcamentoEstourado: number;
+    climaDelay: number;
+  };
 }
 
 export function useDashboard(filters?: { year?: number; month?: number; imovelId?: string }) {

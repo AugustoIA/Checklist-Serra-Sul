@@ -147,7 +147,7 @@ export function PremiumCSVImporter({
               <FileSpreadsheet className="w-5 h-5" />
             </div>
             <div>
-              <h2 className="text-lg font-black text-slate-800 tracking-tight">{title}</h2>
+              <h2 className="text-lg font-bold text-slate-800 tracking-tight">{title}</h2>
               <p className="text-[11px] font-bold text-slate-400 tracking-wider uppercase">Drag & Drop Supabase Injector</p>
             </div>
           </div>
@@ -184,12 +184,12 @@ export function PremiumCSVImporter({
                 <div className="flex items-center gap-3">
                   <CheckCircle2 className="w-6 h-6 text-brand-green" />
                   <div>
-                    <p className="text-sm font-black text-slate-800">{file.name}</p>
+                    <p className="text-sm font-bold text-slate-800">{file.name}</p>
                     <p className="text-xs font-bold text-slate-500">{(file.size / 1024).toFixed(1)} KB lidos na memória local</p>
                   </div>
                 </div>
                 {!isProcessing && (
-                  <button onClick={() => setFile(null)} className="text-xs font-black text-slate-400 hover:text-rose-500 uppercase tracking-widest transition-colors">
+                  <button onClick={() => setFile(null)} className="text-xs font-bold text-slate-400 hover:text-rose-500 uppercase tracking-widest transition-colors">
                     Trocar
                   </button>
                 )}
@@ -199,7 +199,7 @@ export function PremiumCSVImporter({
                 <div className="border border-slate-100 rounded-2xl overflow-hidden">
                   <div className="bg-slate-50 px-4 py-2 border-b border-slate-100 flex items-center gap-2">
                     <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-                    <span className="text-[10px] font-black uppercase text-slate-500 tracking-wider">Pré-visualização do Lote Base</span>
+                    <span className="text-[10px] font-bold uppercase text-slate-500 tracking-wider">Pré-visualização do Lote Base</span>
                   </div>
                   <div className="overflow-x-auto p-4 bg-white">
                     <pre className="text-[10px] font-mono text-slate-600">
@@ -211,7 +211,7 @@ export function PremiumCSVImporter({
 
               {isProcessing && (
                 <div className="space-y-4 pt-4">
-                  <div className="flex items-center justify-between text-sm font-black text-slate-700">
+                  <div className="flex items-center justify-between text-sm font-bold text-slate-700">
                     <div className="flex items-center gap-2">
                       <Loader2 className="w-4 h-4 animate-spin text-brand-green" />
                       Injetando pacotes no banco...
@@ -242,7 +242,7 @@ export function PremiumCSVImporter({
             </button>
             <button 
               onClick={executeImport}
-              className="bg-brand-green text-white px-8 py-2.5 rounded-xl font-black shadow-sm hover:shadow-md hover:-translate-y-0.5 active:scale-95 transition-all duration-300"
+              className="bg-brand-green text-white px-8 py-2.5 rounded-xl font-bold shadow-sm hover:shadow-md hover:-translate-y-0.5 active:scale-95 transition-all duration-300"
             >
               Iniciar Migração ETL
             </button>

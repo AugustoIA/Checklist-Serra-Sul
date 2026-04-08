@@ -15,7 +15,7 @@ export async function extractStructuredData(formData: FormData) {
     return { success: false, error: 'Nenhum arquivo recebido.' };
   }
 
-  const modelsToTry = ['gemini-1.5-flash', 'gemini-1.5-pro', 'gemini-pro'];
+  const modelsToTry = ['gemini-2.0-flash', 'gemini-1.5-flash', 'gemini-1.5-pro'];
   let lastError = null;
 
   for (const modelName of modelsToTry) {
@@ -153,7 +153,7 @@ export async function generateUniversalAnalytics(jsonData: any[], userPrompt?: s
   const apiKey = process.env.GEMINI_API_KEY;
   if (!apiKey) return { success: false, error: 'API Key ausente.' };
 
-  const modelsToTry = ['gemini-1.5-flash', 'gemini-1.5-pro', 'gemini-pro'];
+  const modelsToTry = ['gemini-2.0-flash', 'gemini-1.5-flash', 'gemini-1.5-pro'];
   let lastError = null;
 
   for (const modelName of modelsToTry) {

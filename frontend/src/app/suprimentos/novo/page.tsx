@@ -18,7 +18,7 @@ export default function NovaRequisicaoPage() {
             <ChevronLeft className="w-6 h-6 text-slate-400" />
           </Link>
           <div className="flex flex-col">
-            <h2 className="text-2xl font-black text-slate-800">Nova Requisição de Canteiro</h2>
+            <h2 className="text-2xl font-bold text-slate-800">Nova Requisição de Canteiro</h2>
             <p className="text-sm font-medium text-slate-400">Alimente o funil do BackOffice do Almoxarifado/Compras com pedidos da Obra.</p>
           </div>
         </div>

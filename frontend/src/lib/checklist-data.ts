@@ -1,4 +1,5 @@
-// src/lib/checklist-data.ts
+import { Home, Hammer, Armchair, ChefHat, Bath, Bed, Wrench, ClipboardList } from 'lucide-react';
+import React from 'react';
 
 export interface ChecklistItem {
   id: number;
@@ -8,7 +9,7 @@ export interface ChecklistItem {
 
 export interface ChecklistSection {
   title: string;
-  icon: string;
+  icon: React.ReactNode;
   items?: ChecklistItem[];
   subsections?: Record<string, { title: string; items: ChecklistItem[] }>;
 }
@@ -16,7 +17,7 @@ export interface ChecklistSection {
 export const CHECKLIST_DATA: Record<string, ChecklistSection> = {
   externa: {
     title: "ÁREA EXTERNA",
-    icon: "🏠",
+    icon: React.createElement(Home),
     items: [
       { id: 1, text: "Trocar fechadura de Portão", hasQty: true },
       { id: 2, text: "Pintura do Muro lado externo", hasQty: false },
@@ -47,7 +48,7 @@ export const CHECKLIST_DATA: Record<string, ChecklistSection> = {
   },
   telhado: {
     title: "MANUTENÇÃO DE TELHADO",
-    icon: "🏗️",
+    icon: React.createElement(Hammer),
     items: [
       { id: 26, text: "Montagem de Andaime", hasQty: false },
       { id: 27, text: "Limpeza do telhado, calhas, laje da caixa d'água, drenos e ralos", hasQty: false },
@@ -65,7 +66,7 @@ export const CHECKLIST_DATA: Record<string, ChecklistSection> = {
   },
   sala: {
     title: "SALA DE ESTAR/JANTAR",
-    icon: "🛋️",
+    icon: React.createElement(Armchair),
     items: [
       { id: 38, text: "Subs. alisar", hasQty: true },
       { id: 39, text: "Subs. porta", hasQty: true },
@@ -76,7 +77,7 @@ export const CHECKLIST_DATA: Record<string, ChecklistSection> = {
   },
   cozinha: {
     title: "ÁREA INTERNA - COZINHA",
-    icon: "🍳",
+    icon: React.createElement(ChefHat),
     items: [
       { id: 43, text: "Subs. alisar", hasQty: true },
       { id: 44, text: "Subs. porta", hasQty: true },
@@ -90,7 +91,7 @@ export const CHECKLIST_DATA: Record<string, ChecklistSection> = {
   },
   banheiros: {
     title: "ÁREA INTERNA - BANHEIROS",
-    icon: "🚿",
+    icon: React.createElement(Bath),
     subsections: {
       social: {
         title: "BANHEIRO SOCIAL",
@@ -132,7 +133,7 @@ export const CHECKLIST_DATA: Record<string, ChecklistSection> = {
   },
   quartos: {
     title: "ÁREA INTERNA - QUARTOS",
-    icon: "🛏️",
+    icon: React.createElement(Bed),
     subsections: {
       quarto01: {
         title: "QUARTO 01",
@@ -178,7 +179,7 @@ export const CHECKLIST_DATA: Record<string, ChecklistSection> = {
   },
   geral: {
     title: "ÁREA INTERNA - GERAL",
-    icon: "🔧",
+    icon: React.createElement(Wrench),
     items: [
       { id: 103, text: "Retirar tela das Janelas/portas", hasQty: false },
       { id: 104, text: "Retirar Películas das Janelas", hasQty: false },
@@ -194,7 +195,7 @@ export const CHECKLIST_DATA: Record<string, ChecklistSection> = {
   },
   anotacoes: {
     title: "ANOTAÇÕES",
-    icon: "📋",
+    icon: React.createElement(ClipboardList),
     items: [
       { id: 51, text: "Necessidade de Poda e Roço", hasQty: false },
       { id: 52, text: "Necessário religar Água na residência", hasQty: false },

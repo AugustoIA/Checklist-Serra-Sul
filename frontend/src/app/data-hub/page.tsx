@@ -103,7 +103,7 @@ export default function DataHubPage() {
             <Info className="w-12 h-12" />
         </div>
         <div className="space-y-2">
-            <h2 className="text-2xl font-black text-slate-800">Acesso Restrito</h2>
+            <h2 className="text-2xl font-bold text-slate-800">Acesso Restrito</h2>
             <p className="text-slate-500 font-medium max-w-sm mx-auto">
                 Sua conta não possui permissão para acessar o Centro de Inteligência.
             </p>
@@ -113,7 +113,7 @@ export default function DataHubPage() {
   }
 
   return (
-    <div className="max-w-6xl mx-auto space-y-8 animate-in fade-in duration-700">
+    <div className="max-w-6xl mx-auto space-y-6">
       <input 
         type="file" 
         ref={fileInputRef} 
@@ -123,99 +123,93 @@ export default function DataHubPage() {
       />
 
       {/* Header Section */}
-      <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
-        <div className="space-y-2">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-brand-gold/10 text-brand-gold text-[10px] font-black uppercase tracking-[0.2em]">
-            <Sparkles className="w-3 h-3" />
-            AI Intelligence Hub
+      <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 border-b border-slate-200 pb-4">
+        <div className="space-y-1">
+          <div className="flex items-center gap-2 text-slate-500 text-[10px] font-bold uppercase tracking-widest">
+            <Sparkles className="w-3 h-3 text-brand-gold" />
+            Processamento de Dados
           </div>
-          <h1 className="text-4xl font-black text-slate-800 tracking-tight">Centro de <span className="text-brand-green">Inteligência</span></h1>
-          <p className="text-slate-500 font-medium max-w-xl">
-            Transforme tabelas impressas, PDFs de planejamento e fotos de documentos em dados estruturados instantaneamente usando nossa IA proprietária.
+          <h1 className="text-2xl font-bold text-slate-900 tracking-tight">Centro de Inteligência</h1>
+          <p className="text-sm text-slate-500 max-w-xl">
+            Transforme tabelas impressas, PDFs e fotos em dados estruturados instantaneamente.
           </p>
         </div>
         
         <div className="flex items-center gap-3">
-          <button className="flex items-center gap-2 px-4 py-2 bg-white border border-slate-200 rounded-xl text-xs font-bold text-slate-600 hover:bg-slate-50 transition-colors shadow-sm">
+          <button className="flex items-center gap-2 px-3 py-1.5 bg-white border border-slate-200 rounded-md text-xs font-semibold text-slate-600 hover:bg-slate-50 transition-colors">
             <History className="w-4 h-4" />
-            Histórico de Importação
+            Histórico
           </button>
         </div>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         {/* Upload Column */}
-        <div className="lg:col-span-2 space-y-6">
+        <div className="lg:col-span-2 space-y-4">
           <div 
             className={`
-              relative group cursor-pointer border-4 border-dashed rounded-[2.5rem] transition-all duration-500 
-              ${isUploading ? 'border-brand-green bg-brand-green/5' : 'border-slate-200 hover:border-brand-gold bg-white hover:bg-brand-gold/[0.02]'}
-              p-12 text-center overflow-hidden
+              relative cursor-pointer border border-dashed rounded-md transition-colors 
+              ${isUploading ? 'border-brand-green bg-emerald-50/50' : 'border-slate-300 hover:border-brand-green bg-slate-50 hover:bg-slate-50/50'}
+              p-8 text-center flex flex-col items-center justify-center min-h-[240px]
             `}
             onClick={() => !isUploading && triggerUpload()}
           >
-            {isUploading && (
-              <div className="absolute inset-0 bg-white/60 backdrop-blur-sm z-10 flex flex-col items-center justify-center space-y-4">
-                <Loader2 className="w-12 h-12 text-brand-green animate-spin" />
-                <p className="text-lg font-black text-slate-800 animate-pulse">Analisando documentos com IA...</p>
-                <div className="w-48 h-1 bg-slate-100 rounded-full overflow-hidden">
-                  <div className="h-full bg-brand-green animate-progress" />
+            {isUploading ? (
+              <div className="flex flex-col items-center justify-center space-y-3">
+                <Loader2 className="w-8 h-8 text-brand-green animate-spin" />
+                <p className="text-sm font-semibold text-slate-700">Analisando documentos...</p>
+                <div className="w-32 h-1 bg-slate-200 rounded-full overflow-hidden mt-2">
+                  <div className="h-full bg-brand-green animate-pulse w-full" />
+                </div>
+              </div>
+            ) : (
+              <div className="space-y-4">
+                <div className="w-12 h-12 bg-white border border-slate-200 rounded flex items-center justify-center mx-auto shadow-sm">
+                  <Upload className="w-5 h-5 text-slate-600" />
+                </div>
+                <div className="space-y-1">
+                  <h3 className="text-sm font-bold text-slate-900">Selecionar ou arrastar arquivo</h3>
+                  <p className="text-xs text-slate-500 max-w-xs mx-auto">
+                    Suporte para PDF, XLSX e Imagens (PNG/JPG).
+                  </p>
                 </div>
               </div>
             )}
-
-            <div className="relative z-0 space-y-6">
-              <div className="w-24 h-24 bg-slate-50 rounded-3xl flex items-center justify-center mx-auto transition-transform duration-500 group-hover:scale-110 group-hover:rotate-3 shadow-sm border border-slate-100">
-                <Upload className="w-10 h-10 text-brand-gold" />
-              </div>
-              <div className="space-y-2">
-                <h3 className="text-2xl font-black text-slate-800">Arraste seus arquivos aqui</h3>
-                <p className="text-slate-400 font-medium px-12">
-                  Suporta PDFs de planejamento, imagens de tabelas, planilhas Excel e fotos de impressões de obras.
-                </p>
-              </div>
-              <div className="flex items-center justify-center gap-4 text-[10px] font-black uppercase tracking-widest text-slate-400">
-                <span className="px-3 py-1 bg-slate-100 rounded-lg">PDF</span>
-                <span className="px-3 py-1 bg-slate-100 rounded-lg">PNG/JPG</span>
-                <span className="px-3 py-1 bg-slate-100 rounded-lg">XLSX</span>
-              </div>
-            </div>
           </div>
 
           {/* Quick Tips */}
-          <div className="bg-slate-900 rounded-3xl p-6 text-white flex items-center gap-6 shadow-2xl relative overflow-hidden group">
-            <div className="absolute top-0 right-0 w-32 h-32 bg-brand-green/10 rounded-full blur-3xl -translate-y-12 translate-x-12 group-hover:bg-brand-gold/10 transition-colors duration-700" />
-            <div className="w-12 h-12 bg-white/10 rounded-2xl flex items-center justify-center flex-shrink-0">
-              <Sparkles className="w-6 h-6 text-brand-gold" />
+          <div className="bg-slate-50 border border-slate-200 rounded-md p-4 flex items-start gap-4">
+            <div className="w-8 h-8 bg-white border border-slate-200 rounded flex items-center justify-center flex-shrink-0">
+              <Info className="w-4 h-4 text-slate-500" />
             </div>
-            <div className="space-y-1">
-              <h4 className="font-black text-sm">Como funciona?</h4>
-              <p className="text-xs text-slate-400 font-medium leading-relaxed">
-                Nossa IA utiliza OCR de alta precisão e processamento de linguagem natural para identificar nomes de casas, valores de reforma e cronogramas em qualquer formato de documento.
+            <div className="space-y-1 mt-1">
+              <h4 className="font-semibold text-xs text-slate-900">Como funciona?</h4>
+              <p className="text-xs text-slate-500 leading-relaxed max-w-lg">
+                O motor de OCR identifica imóveis, valores e cronogramas automaticamente independentemente do layout do arquivo. Revise os dados antes da sincronização.
               </p>
             </div>
           </div>
         </div>
 
         {/* Sidebar Status/Previous */}
-        <div className="space-y-6">
-          <div className="bg-white rounded-[2rem] border border-slate-200 shadow-sm p-6 space-y-6">
-            <h3 className="text-lg font-black text-slate-800 flex items-center gap-2">
-              <Database className="w-5 h-5 text-brand-green" />
+        <div className="space-y-4">
+          <div className="bg-white rounded-md border border-slate-200 p-5 space-y-5">
+            <h3 className="text-sm font-bold text-slate-900 flex items-center gap-2 border-b border-slate-100 pb-3">
+              <Database className="w-4 h-4 text-slate-400" />
               Estado da Base
             </h3>
-            <div className="space-y-4">
-              <div className="p-4 bg-slate-50 rounded-2xl border border-slate-100">
-                <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-1">Total de Casas no Sistema</p>
-                <p className="text-2xl font-black text-slate-800">{stats.total} <span className="text-xs font-bold text-slate-400 text-[10px]">UND</span></p>
+            <div className="space-y-3">
+              <div className="flex items-center justify-between p-3 bg-slate-50 rounded border border-slate-100">
+                <p className="text-[10px] font-bold text-slate-500 uppercase tracking-widest">Total de Casas</p>
+                <p className="text-sm font-bold text-slate-900">{stats.total} <span className="text-[10px] font-normal text-slate-400">UND</span></p>
               </div>
-              <div className="p-4 bg-slate-50 rounded-2xl border border-slate-100">
-                <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-1">Imóveis Disponíveis</p>
-                <p className="text-2xl font-black text-brand-green">{stats.disponiveis} <span className="text-xs font-bold text-slate-400 text-[10px]">UND</span></p>
+              <div className="flex items-center justify-between p-3 bg-slate-50 rounded border border-slate-100">
+                <p className="text-[10px] font-bold text-slate-500 uppercase tracking-widest">Disponíveis</p>
+                <p className="text-sm font-bold text-slate-900">{stats.disponiveis} <span className="text-[10px] font-normal text-slate-400">UND</span></p>
               </div>
-              <div className="p-4 bg-slate-50 rounded-2xl border border-slate-100">
-                <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-1">Em Obras / Reforma</p>
-                <p className="text-2xl font-black text-brand-gold">{stats.emObras} <span className="text-xs font-bold text-slate-400 text-[10px]">UND</span></p>
+              <div className="flex items-center justify-between p-3 bg-slate-50 rounded border border-slate-100">
+                <p className="text-[10px] font-bold text-slate-500 uppercase tracking-widest">Em Obras</p>
+                <p className="text-sm font-bold text-slate-900">{stats.emObras} <span className="text-[10px] font-normal text-slate-400">UND</span></p>
               </div>
             </div>
           </div>
@@ -224,92 +218,93 @@ export default function DataHubPage() {
 
       {/* Review Section (Conditional) */}
       {showReview && extractedData && (
-        <div className="bg-white rounded-[2.5rem] border-2 border-brand-green shadow-2xl p-8 space-y-8 animate-in slide-in-from-bottom-8 duration-500 overflow-hidden relative">
-          <div className="absolute top-0 right-0 w-64 h-64 bg-brand-green/5 rounded-full blur-[100px] -mr-32 -mt-32" />
-          
-          <div className="flex items-center justify-between relative z-10">
-            <div className="space-y-1">
-              <h2 className="text-2xl font-black text-slate-800 flex items-center gap-3">
-                <CheckCircle2 className="w-8 h-8 text-brand-green" />
-                Revisão de Dados Extraídos
-              </h2>
-              <p className="text-sm font-medium text-slate-500">{extractedData.summary || "Verifique os dados identificados pela IA antes de sincronizar."}</p>
+        <div className="bg-white rounded-md border border-slate-200 mt-6 animate-in slide-in-from-bottom-4 duration-300">
+          <div className="flex items-center justify-between p-4 border-b border-slate-200 bg-slate-50/50 rounded-t-md">
+            <div className="flex items-center gap-3">
+              <CheckCircle2 className="w-5 h-5 text-brand-green" />
+              <div>
+                <h2 className="text-sm font-bold text-slate-900">Revisão de Extração</h2>
+                <p className="text-xs text-slate-500">{extractedData.summary || "Verifique os registros abaixo antes de importar para o banco."}</p>
+              </div>
             </div>
-            <div className="flex gap-2">
+            <div className="flex items-center gap-2">
               <button 
                 onClick={() => setShowReview(false)}
-                className="px-6 py-2 rounded-xl text-xs font-black uppercase text-slate-400 hover:text-slate-600 transition-colors"
+                className="px-3 py-1.5 rounded-md text-xs font-semibold text-slate-600 hover:bg-slate-100 transition-colors"
                 disabled={isSyncing}
               >
-                Descartar
+                Cancelar
               </button>
               <button 
                 onClick={handleSync}
                 disabled={isSyncing}
-                className="px-8 py-3 bg-slate-900 text-white rounded-xl text-xs font-black uppercase tracking-widest hover:bg-slate-800 transition-all shadow-lg hover:shadow-slate-900/20 active:scale-95 flex items-center gap-3 disabled:opacity-50"
+                className="px-4 py-1.5 bg-slate-900 text-white rounded-md text-xs font-semibold hover:bg-slate-800 transition-colors flex items-center gap-2 disabled:opacity-50"
               >
-                {isSyncing ? <Loader2 className="w-4 h-4 animate-spin" /> : <Database className="w-4 h-4" />}
-                {isSyncing ? 'Sincronizando...' : 'Confirmar Sincronização'}
-                {!isSyncing && <ArrowRight className="w-4 h-4" />}
+                {isSyncing ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Database className="w-3.5 h-3.5" />}
+                {isSyncing ? 'Sincronizando...' : 'Sincronizar Dados'}
               </button>
             </div>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 relative z-10">
-            {extractedData.records?.map((record: any, idx: number) => {
-              const status = syncStatus?.find((s: any) => s.complemento === record.complemento);
-              const isMatched = status ? status.matched : true;
+          <div className="p-0 overflow-x-auto">
+            <table className="w-full text-left text-sm whitespace-nowrap">
+              <thead className="bg-slate-50 border-b border-slate-200 text-[10px] font-bold text-slate-500 uppercase tracking-wider">
+                <tr>
+                  <th className="px-4 py-3">Status</th>
+                  <th className="px-4 py-3">Tipo</th>
+                  <th className="px-4 py-3">Local / Imóvel</th>
+                  <th className="px-4 py-3">Valor Estimado</th>
+                  <th className="px-4 py-3">Data Ref.</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-100">
+                {extractedData.records?.map((record: any, idx: number) => {
+                  const status = syncStatus?.find((s: any) => s.complemento === record.complemento);
+                  const isMatched = status ? status.matched : true;
 
-              return (
-                <div key={idx} className={`p-5 rounded-3xl border transition-all group shadow-sm ${status ? (status.matched ? 'bg-emerald-50 border-emerald-200' : 'bg-rose-50 border-rose-200') : 'bg-slate-50 border-slate-200 hover:border-brand-green/50 hover:bg-white'}`}>
-                  <div className="flex items-center justify-between mb-3">
-                    <span className="text-[9px] font-black text-slate-400 uppercase tracking-widest bg-white px-2 py-1 rounded-md border border-slate-100">{record.tipo_serviço || 'Registro'}</span>
-                    <div className="flex items-center gap-1">
-                      <div className={`w-1.5 h-1.5 rounded-full ${isMatched ? 'bg-brand-green' : 'bg-rose-500'}`} />
-                      <span className={`text-[9px] font-black ${isMatched ? 'bg-brand-green/10 text-brand-green px-1.5 py-0.5 rounded' : 'bg-rose-100 text-rose-600 px-1.5 py-0.5 rounded'}`}>
-                        {status ? (status.matched ? 'SINCRONIZADO' : 'NÃO ENCONTRADO') : 'CONFIÁVEL'}
-                      </span>
-                    </div>
-                  </div>
-                
-                  <div className="space-y-3">
-                    <div>
-                      <p className="text-[9px] font-black text-slate-400 uppercase tracking-widest pl-1">Local / Imóvel</p>
-                      <input 
-                        type="text" 
-                        defaultValue={record.complemento}
-                        className="w-full bg-transparent border-none p-1 text-sm font-black text-slate-800 focus:ring-0 outline-none"
-                      />
-                    </div>
-                    <div className="flex gap-4">
-                      <div className="flex-1">
-                        <p className="text-[9px] font-black text-slate-400 uppercase tracking-widest pl-1">Valor</p>
+                  return (
+                    <tr key={idx} className="hover:bg-slate-50/50 transition-colors group">
+                      <td className="px-4 py-2.5">
+                        <span className={`inline-flex items-center px-2 py-0.5 rounded text-[10px] font-semibold ${isMatched ? 'bg-emerald-50 text-emerald-700' : 'bg-rose-50 text-rose-700'}`}>
+                          {status ? (status.matched ? 'SINCRONIZADO' : 'NÃO ENCONTRADO') : 'CONFIÁVEL'}
+                        </span>
+                      </td>
+                      <td className="px-4 py-2.5 text-xs text-slate-600 font-medium">
+                        {record.tipo_serviço || 'ND'}
+                      </td>
+                      <td className="px-4 py-2.5">
+                        <input 
+                          type="text" 
+                          defaultValue={record.complemento}
+                          className="w-full bg-transparent border border-transparent hover:border-slate-300 focus:border-brand-green focus:ring-1 focus:ring-brand-green rounded px-2 py-1 text-xs font-semibold text-slate-900 outline-none"
+                        />
+                      </td>
+                      <td className="px-4 py-2.5">
                         <input 
                           type="text" 
                           defaultValue={record.valor_estimado ? `R$ ${parseFloat(record.valor_estimado).toLocaleString('pt-BR')}` : ''}
-                          className="w-full bg-transparent border-none p-1 text-sm font-black text-brand-gold focus:ring-0 outline-none"
+                          className="w-full bg-transparent border border-transparent hover:border-slate-300 focus:border-brand-green focus:ring-1 focus:ring-brand-green rounded px-2 py-1 text-xs font-medium text-slate-900 outline-none"
                         />
-                      </div>
-                      <div className="flex-1">
-                        <p className="text-[9px] font-black text-slate-400 uppercase tracking-widest pl-1">Data</p>
+                      </td>
+                      <td className="px-4 py-2.5">
                         <input 
                           type="text" 
                           defaultValue={record.data_referencia}
-                          className="w-full bg-transparent border-none p-1 text-sm font-bold text-slate-500 focus:ring-0 outline-none"
+                          className="w-full bg-transparent border border-transparent hover:border-slate-300 focus:border-brand-green focus:ring-1 focus:ring-brand-green rounded px-2 py-1 text-xs text-slate-500 outline-none"
                         />
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              );
-            })}
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
             
-            <button className="p-5 border-2 border-dashed border-slate-200 rounded-3xl flex flex-col items-center justify-center gap-2 hover:border-brand-gold hover:bg-brand-gold/[0.02] transition-all group">
-              <div className="w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center group-hover:bg-brand-gold/20 transition-colors">
-                <Plus className="w-4 h-4 text-slate-400 group-hover:text-brand-gold" />
-              </div>
-              <span className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Adicionar Registro</span>
-            </button>
+            <div className="p-3 border-t border-slate-200 bg-slate-50/50">
+              <button className="flex items-center justify-center gap-2 w-full py-2 border border-dashed border-slate-300 rounded text-xs font-semibold text-slate-500 hover:text-slate-700 hover:border-slate-400 hover:bg-slate-100 transition-colors">
+                <Plus className="w-3.5 h-3.5" />
+                Adicionar Linha Manual
+              </button>
+            </div>
           </div>
         </div>
       )}

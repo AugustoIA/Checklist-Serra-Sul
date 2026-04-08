@@ -70,141 +70,157 @@ export default function SettingsPage() {
   ];
 
   return (
-    <div className="max-w-7xl mx-auto space-y-10 animate-in fade-in duration-700 pb-20">
+    <div className="max-w-7xl mx-auto space-y-6 animate-in fade-in duration-700 pb-24 mt-6">
       {/* Header */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-6 bg-white p-10 rounded-[3rem] border border-slate-200 shadow-xl relative overflow-hidden">
-        <div className="relative z-10 space-y-2">
-          <h1 className="text-4xl font-black text-slate-900 tracking-tight flex items-center gap-4 italic uppercase">
-            <div className="p-3 bg-brand-gold rounded-2xl text-white"><Settings className="w-8 h-8" /></div>
+      <div className="page-header">
+        <div className="space-y-1">
+          <h1 className="text-[17px] font-bold text-gray-900 tracking-tight flex items-center gap-2.5">
+            <Settings className="w-5 h-5 text-[#10B981]" />
             Configurações do Sistema
           </h1>
-          <p className="text-slate-400 font-bold uppercase tracking-[0.2em] text-[10px] ml-16">Personalize sua experiência e parâmetros de engenharia</p>
+          <p className="text-[12px] font-medium text-[#8E8E93]">Parâmetros de engenharia e controle de acesso</p>
         </div>
-        
-        <div className="relative z-10 flex items-center gap-4">
-          {error && <span className="text-[10px] font-black text-rose-500 uppercase tracking-widest animate-pulse">{error}</span>}
-          <button 
+
+        <div className="flex items-center gap-3">
+          {error && (
+            <span className="text-[12px] font-semibold text-rose-500 bg-rose-50 border border-rose-200 px-3 py-1.5 rounded-xl">
+              {error}
+            </span>
+          )}
+          <button
             onClick={handleSave}
             disabled={isSaving}
-            className={`px-8 py-4 rounded-2xl font-black text-sm flex items-center gap-3 transition-all shadow-xl active:scale-95 ${
-              saved ? 'bg-emerald-500 text-white' : 'bg-brand-dark text-white hover:bg-black hover:-translate-y-1'
-            }`}
+            className={`btn-primary ${saved ? '!bg-[#10B981]' : ''}`}
           >
-            {isSaving ? 'SALVANDO...' : saved ? <><CheckCircle2 className="w-5 h-5" /> ALTERAÇÕES SALVAS</> : <><Save className="w-5 h-5" /> SALVAR PREFERÊNCIAS</>}
+            {isSaving ? (
+              <span className="flex items-center gap-2"><span className="w-3.5 h-3.5 border-2 border-white/40 border-t-white rounded-full animate-spin" /> Salvando...</span>
+            ) : saved ? (
+              <><CheckCircle2 className="w-4 h-4" /> Salvo</>
+            ) : (
+              <><Save className="w-4 h-4" /> Salvar preferências</>
+            )}
           </button>
         </div>
-        
-        <div className="absolute top-0 right-0 w-80 h-80 bg-brand-gold/10 blur-[100px] rounded-full -mr-40 -mt-20" />
       </div>
 
-      <div className="flex flex-col lg:flex-row gap-10">
+      <div className="grid grid-cols-1 lg:grid-cols-4 gap-6">
         {/* Navigation Sidebar */}
-        <aside className="w-full lg:w-72 space-y-2">
+        <aside className="lg:col-span-1 flex flex-col gap-1">
           {tabs.map((tab) => (
             <button
               key={tab.id}
               onClick={() => setActiveTab(tab.id)}
-              className={`w-full flex items-center gap-4 px-6 py-5 rounded-[2rem] transition-all duration-300 font-black text-sm italic tracking-tight ${
-                activeTab === tab.id 
-                  ? 'bg-brand-dark text-white shadow-brand-dark/20 shadow-2xl translate-x-3 scale-105' 
-                  : 'text-slate-400 hover:bg-white hover:text-slate-800'
+              className={`w-full flex items-center gap-3 px-4 py-3 rounded-2xl transition-all text-[13px] font-semibold ${
+                activeTab === tab.id
+                  ? 'bg-[#10B981] text-white shadow-sm'
+                  : 'bg-white text-[#8E8E93] border border-gray-200 hover:bg-gray-50 hover:text-gray-900'
               }`}
             >
-              <tab.icon className={`w-5 h-5 ${activeTab === tab.id ? 'text-brand-gold' : ''}`} />
+              <tab.icon className={`w-4 h-4 ${activeTab === tab.id ? 'text-white' : 'text-[#8E8E93]'}`} />
               {tab.label}
             </button>
           ))}
         </aside>
 
         {/* Content Area */}
-        <main className="flex-1 bg-white rounded-[3.5rem] border border-slate-200 shadow-2xl p-12 min-h-[600px] relative overflow-hidden">
+        <main className="lg:col-span-3 bg-white rounded-sm border border-slate-200 shadow-sm p-6 min-h-[500px]">
           {activeTab === 'geral' && (
-            <div className="space-y-10 animate-in slide-in-from-right-10 duration-500">
-              <div className="space-y-2">
-                <h3 className="text-2xl font-black text-slate-800 italic uppercase">Identidade do Projeto</h3>
-                <p className="text-slate-400 text-xs font-bold uppercase tracking-widest">Informações base que aparecem em relatórios e cabeçalhos</p>
+            <div className="space-y-6 animate-in slide-in-from-right-10 duration-500">
+              <div className="border-b border-slate-100 pb-3">
+                <h3 className="text-xs font-black text-slate-800 uppercase tracking-widest">Identidade do Projeto</h3>
+                <p className="text-slate-400 text-[9px] font-black uppercase tracking-widest mt-1">Metadados de Relatórios & Operação</p>
               </div>
 
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-                <div className="space-y-2">
-                  <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest ml-4">Nome da Planta / Obra</label>
-                  <div className="relative group">
-                    <Building2 className="absolute left-5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-300 group-focus-within:text-brand-gold transition-colors" />
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div className="space-y-1.5">
+                  <label className="text-[9px] font-black text-slate-600 uppercase tracking-widest">Nome da Obra</label>
+                  <div className="relative">
+                    <Building2 className="absolute left-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-slate-400" />
                     <input 
                       type="text" 
                       defaultValue="Planta Serra Sul - Vale S.A."
-                      className="w-full bg-slate-50 border-none rounded-3xl py-5 px-14 font-black text-slate-700 outline-none focus:ring-4 focus:ring-brand-gold/10 transition-all"
+                      className="w-full bg-slate-50 border border-slate-200 rounded-sm py-2 pl-8 pr-3 font-black text-[10px] text-slate-800 uppercase outline-none focus:border-brand-navy transition-colors truncate"
                     />
                   </div>
                 </div>
 
-                <div className="space-y-2">
-                  <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest ml-4">Data de Início Oficial</label>
-                  <div className="relative group">
-                    <Calendar className="absolute left-5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-300" />
+                <div className="space-y-1.5">
+                  <label className="text-[9px] font-black text-slate-600 uppercase tracking-widest">Data Início Checklists</label>
+                  <div className="relative">
+                    <Calendar className="absolute left-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-slate-400 pointer-events-none" />
                     <input 
                       type="date" 
                       defaultValue="2024-01-15"
-                      className="w-full bg-slate-50 border-none rounded-3xl py-5 px-14 font-black text-slate-700 outline-none focus:ring-4 focus:ring-brand-gold/10 transition-all"
+                      className="w-full bg-slate-50 border border-slate-200 rounded-sm py-2 pl-8 pr-2 font-black text-[10px] text-slate-800 uppercase outline-none focus:border-brand-navy transition-colors"
                     />
                   </div>
                 </div>
               </div>
 
-              <div className="p-8 bg-brand-dark/5 rounded-[2.5rem] border border-brand-dark/5 space-y-4">
-                 <div className="flex items-center gap-3">
-                   <div className="p-2 bg-brand-gold rounded-xl text-white"><Layers className="w-5 h-5" /></div>
-                   <h4 className="font-black text-slate-800 text-sm uppercase">Unidades de Medida Padrão</h4>
+              <div className="p-4 bg-slate-50 rounded-sm border border-slate-200 space-y-3">
+                 <div className="flex items-center gap-2 mb-2">
+                   <Layers className="w-4 h-4 text-brand-navy" />
+                   <h4 className="font-black text-slate-800 text-[10px] uppercase tracking-widest">Unidades Base de Inventário</h4>
                  </div>
-                 <p className="text-xs text-slate-500 font-medium">Configure como o sistema deve interpretar os dados importados de planilhas se não houver especificação.</p>
-                 <div className="flex flex-wrap gap-3 pt-2">
-                    {['m²', 'un', 'vb', 'h', 'kg'].map(u => (
-                      <span key={u} className="px-5 py-2 bg-white rounded-full font-black text-[10px] border border-slate-100 shadow-sm text-slate-600">{u}</span>
+                 <p className="text-[9px] text-slate-500 font-bold uppercase tracking-widest">Configuração default para cadastros rápidos.</p>
+                 <div className="flex flex-wrap gap-2 pt-2">
+                    {['M2', 'UN', 'VB', 'HH', 'KG'].map(u => (
+                      <span key={u} className="px-3 py-1 bg-white rounded-sm font-black text-[9px] uppercase tracking-widest border border-slate-200 shadow-sm text-brand-navy">{u}</span>
                     ))}
-                    <button className="px-5 py-2 bg-slate-900 text-white rounded-full font-black text-[10px] hover:scale-110 transition-transform">+ Nova</button>
+                    <button className="px-3 py-1 bg-brand-navy text-white rounded-sm font-black text-[9px] uppercase tracking-widest hover:bg-slate-800 transition-colors shadow-sm border border-transparent">+ ADD</button>
                  </div>
               </div>
             </div>
           )}
 
           {activeTab === 'ai' && (
-            <div className="space-y-10 animate-in slide-in-from-right-10 duration-500">
-              <div className="space-y-2">
-                <h3 className="text-2xl font-black text-slate-800 italic uppercase flex items-center gap-3">
-                  <Zap className="w-7 h-7 text-brand-gold" />
-                  Engine de Inteligência
-                </h3>
-                <p className="text-slate-400 text-xs font-bold uppercase tracking-widest">Controle o cérebro do sistema Serra Sul</p>
+            <div className="space-y-6 animate-in slide-in-from-right-10 duration-500">
+              <div className="border-b border-slate-100 pb-3 flex items-center gap-2">
+                <Zap className="w-4 h-4 text-brand-gold" />
+                <div>
+                  <h3 className="text-xs font-black text-slate-800 uppercase tracking-widest">IA Engine</h3>
+                  <p className="text-slate-400 text-[9px] font-black uppercase tracking-widest mt-1">Configuração de Processamento Neural</p>
+                </div>
               </div>
 
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                 <div className="bg-slate-900 p-8 rounded-[2.5rem] text-white space-y-6 relative overflow-hidden group hover:scale-[1.02] transition-transform duration-500">
-                    <div className="relative z-10 flex justify-between items-start">
-                       <p className="text-[10px] font-black uppercase tracking-widest text-brand-gold">Modelo Atual</p>
-                       <div className="w-3 h-3 bg-emerald-500 rounded-full animate-pulse" />
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                 {/* Current Model */}
+                 <div className="bg-white border-2 border-brand-green p-4 rounded-sm space-y-3 shadow-sm relative">
+                    <div className="absolute top-2 right-2 flex items-center gap-1.5 bg-emerald-50 text-emerald-600 px-2 py-0.5 rounded-sm border border-emerald-100">
+                      <div className="w-1.5 h-1.5 bg-emerald-500 rounded-full animate-pulse" />
+                      <span className="text-[8px] font-black uppercase tracking-widest">Ativo</span>
                     </div>
-                    <h4 className="relative z-10 text-3xl font-black italic">Gemini 1.5 Flash</h4>
-                    <p className="relative z-10 text-slate-400 text-xs leading-relaxed font-bold">Equilíbrio perfeito entre velocidade extrema e precisão para análise de documentos.</p>
-                    <div className="absolute bottom-0 right-0 w-32 h-32 bg-brand-gold/5 blur-[40px] rounded-full group-hover:bg-brand-gold/20 transition-all" />
+                    <div className="flex items-center gap-2">
+                      <Cpu className="w-4 h-4 text-brand-green" />
+                      <h4 className="text-xs font-black text-slate-800 uppercase tracking-widest">Gemini 1.5 Flash</h4>
+                    </div>
+                    <p className="text-slate-500 text-[9px] font-bold uppercase tracking-widest leading-relaxed">
+                      Equilíbrio perfeito de latência para extração de dados e RDOs diários.
+                    </p>
                  </div>
 
-                 <div className="border-2 border-dashed border-slate-100 p-8 rounded-[2.5rem] space-y-6 flex flex-col justify-center items-center text-center hover:border-brand-gold/20 transition-all cursor-pointer">
-                    <div className="p-4 bg-slate-50 rounded-2xl"><Cpu className="w-8 h-8 text-slate-300" /></div>
-                    <div>
-                       <h4 className="font-black text-slate-800 uppercase italic">Mudar para v1.5 Pro</h4>
-                       <p className="text-[10px] text-slate-400 font-bold uppercase mt-1">Mais poder, maior latência</p>
+                 {/* Available Model */}
+                 <div className="bg-slate-50 border border-slate-200 p-4 rounded-sm space-y-3 shadow-sm cursor-pointer hover:border-brand-navy hover:bg-slate-100 transition-all">
+                    <div className="flex items-center justify-between">
+                      <div className="flex items-center gap-2">
+                        <Cpu className="w-4 h-4 text-slate-400" />
+                        <h4 className="text-xs font-black text-slate-600 uppercase tracking-widest">Gemini 1.5 Pro</h4>
+                      </div>
                     </div>
+                    <p className="text-slate-500 text-[9px] font-bold uppercase tracking-widest leading-relaxed">
+                      Maior precisão em auditorias complexas, porém resposta mais lenta (~2s adic.)
+                    </p>
                  </div>
               </div>
 
-              <div className="space-y-4 pt-4 border-t border-slate-100">
-                <div className="flex items-center justify-between">
-                   <div className="space-y-1">
-                      <p className="font-black text-slate-800 italic">Auto-Tagging de Imóveis</p>
-                      <p className="text-xs text-slate-400 font-medium italic">Permitir que a I.A. sugira etiquetas baseadas em metas e atrasos.</p>
+              <div className="space-y-3 pt-2">
+                <div className="flex items-center justify-between p-3 bg-slate-50 border border-slate-200 rounded-sm">
+                   <div className="space-y-0.5">
+                      <p className="font-black text-[10px] text-slate-800 uppercase tracking-widest">Auto-Tagging Assistido</p>
+                      <p className="text-[9px] text-slate-500 font-bold uppercase tracking-widest">IA insere alertas automaticamente caso identifique atraso cruzado em Cronogramas.</p>
                    </div>
-                   <div className="w-14 h-8 bg-brand-green rounded-full p-1 cursor-pointer">
-                      <div className="w-6 h-6 bg-white rounded-full shadow-lg translate-x-6 transition-transform" />
+                   <div className="w-10 h-5 bg-brand-green border border-brand-green rounded-sm p-0.5 cursor-pointer shadow-sm">
+                      <div className="w-4 h-4 bg-white rounded-sm translate-x-5 transition-transform" />
                    </div>
                 </div>
               </div>
@@ -212,125 +228,131 @@ export default function SettingsPage() {
           )}
 
           {activeTab === 'visual' && (
-            <div className="space-y-10 animate-in slide-in-from-right-10 duration-500">
-              <div className="space-y-2">
-                <h3 className="text-2xl font-black text-slate-800 italic uppercase flex items-center gap-3">
-                  <Paintbrush className="w-7 h-7 text-brand-gold" />
-                  Personalização Visual
-                </h3>
-                <p className="text-slate-400 text-xs font-bold uppercase tracking-widest">Ajuste a interface para o seu conforto</p>
+            <div className="space-y-6 animate-in slide-in-from-right-10 duration-500">
+              <div className="border-b border-slate-100 pb-3 flex items-center gap-2">
+                <Paintbrush className="w-4 h-4 text-brand-gold" />
+                <div>
+                  <h3 className="text-xs font-black text-slate-800 uppercase tracking-widest">Aparência do Workspace</h3>
+                  <p className="text-slate-400 text-[9px] font-black uppercase tracking-widest mt-1">Configuração de Temas & Densidade</p>
+                </div>
               </div>
 
-              <div className="space-y-8">
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                   <div className="p-6 bg-slate-50 rounded-3xl border-4 border-brand-gold transition-all cursor-pointer group shadow-xl">
-                      <div className="flex items-center justify-between mb-4">
-                         <div className="w-10 h-10 bg-white rounded-xl flex items-center justify-center shadow-sm"><Globe className="w-5 h-5 text-slate-400" /></div>
-                         <div className="w-6 h-6 rounded-full bg-brand-gold flex items-center justify-center text-white"><CheckCircle2 className="w-4 h-4" /></div>
-                      </div>
-                      <h4 className="font-black text-slate-800 italic uppercase">Modo Light</h4>
-                      <p className="text-[10px] text-slate-400 font-bold uppercase mt-1">Alta visibilidade para campo</p>
-                   </div>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                 {/* Light */}
+                 <div className="p-4 bg-white rounded-sm border-2 border-brand-navy shadow-sm cursor-pointer group flex flex-col justify-between h-24">
+                    <div className="flex items-center justify-between">
+                       <div className="flex items-center gap-2">
+                         <Globe className="w-4 h-4 text-brand-navy" />
+                         <h4 className="font-black text-sm text-brand-navy uppercase tracking-widest">Padrão Day</h4>
+                       </div>
+                       <CheckCircle2 className="w-4 h-4 text-brand-navy" />
+                    </div>
+                    <p className="text-[9px] text-slate-500 font-black uppercase tracking-widest">Visibilidade para campo (Alta Luz)</p>
+                 </div>
 
-                   <div className="p-6 bg-slate-900 rounded-3xl border-2 border-slate-800 opacity-60 hover:opacity-100 transition-all cursor-pointer group">
-                      <div className="flex items-center justify-between mb-4">
-                         <div className="w-10 h-10 bg-slate-800 rounded-xl flex items-center justify-center shadow-sm"><Zap className="w-5 h-5 text-slate-500" /></div>
-                         <div className="w-5 h-5 rounded-full border-2 border-slate-700" />
-                      </div>
-                      <h4 className="font-black text-white italic uppercase">Modo Dark</h4>
-                      <p className="text-[10px] text-slate-500 font-bold uppercase mt-1">Redução de fadiga ocular</p>
-                   </div>
-                </div>
+                 {/* Dark */}
+                 <div className="p-4 bg-slate-900 rounded-sm border border-slate-700 shadow-sm cursor-pointer group flex flex-col justify-between h-24 opacity-80 hover:opacity-100">
+                    <div className="flex items-center justify-between">
+                       <div className="flex items-center gap-2">
+                         <Zap className="w-4 h-4 text-slate-400" />
+                         <h4 className="font-black text-sm text-slate-300 uppercase tracking-widest">Noturno (Bi/Adm)</h4>
+                       </div>
+                       <div className="w-3 h-3 rounded-full border border-slate-600" />
+                    </div>
+                    <p className="text-[9px] text-slate-400 font-black uppercase tracking-widest">Contraste p/ escritório</p>
+                 </div>
+              </div>
 
-                <div className="space-y-4">
-                   <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest ml-4">Cor de Destaque Primária</label>
-                   <div className="flex gap-4">
-                      {['#D4AF37', '#006747', '#1E293B', '#E11D48'].map((color, i) => (
-                        <div 
-                          key={color}
-                          className={`w-12 h-12 rounded-2xl cursor-pointer border-4 transition-all hover:scale-110 shadow-lg ${i === 0 ? 'border-brand-gold/40' : 'border-transparent'}`}
-                          style={{ backgroundColor: color }}
-                        />
-                      ))}
-                   </div>
-                </div>
+              <div className="space-y-2 pt-2">
+                 <label className="text-[9px] font-black text-slate-600 uppercase tracking-widest">Identidade Visual Primária (Acentos)</label>
+                 <div className="flex gap-3">
+                    {['#F2A900', '#007E7A', '#1E293B', '#E11D48'].map((color, i) => (
+                      <div 
+                        key={color}
+                        className={`w-8 h-8 rounded-sm cursor-pointer border-2 transition-all hover:scale-110 shadow-sm ${i === 0 ? 'border-slate-800' : 'border-transparent'}`}
+                        style={{ backgroundColor: color }}
+                        title={color}
+                      />
+                    ))}
+                 </div>
               </div>
             </div>
           )}
 
           {activeTab === 'seguranca' && (
-            <div className="space-y-10 animate-in slide-in-from-right-10 duration-500">
-              <div className="space-y-2">
-                <h3 className="text-2xl font-black text-slate-800 italic uppercase flex items-center gap-3">
-                  <Shield className="w-7 h-7 text-brand-gold" />
-                  Privacidade & Acesso
-                </h3>
-                <p className="text-slate-400 text-xs font-bold uppercase tracking-widest">Proteja sua conta e dados da obra</p>
+            <div className="space-y-6 animate-in slide-in-from-right-10 duration-500">
+              <div className="border-b border-slate-100 pb-3 flex items-center gap-2">
+                <Shield className="w-4 h-4 text-brand-gold" />
+                <div>
+                  <h3 className="text-xs font-black text-slate-800 uppercase tracking-widest">Segurança de Acesso</h3>
+                  <p className="text-slate-400 text-[9px] font-black uppercase tracking-widest mt-1">Gerenciamento de Credenciais</p>
+                </div>
               </div>
 
-              <div className="space-y-8 bg-slate-50 p-8 rounded-[2.5rem] border border-slate-100">
-                 <div className="space-y-4">
-                    <div className="space-y-1.5">
-                      <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest ml-4">Senha Atual</label>
-                      <div className="relative">
-                        <input 
-                          type={showPassword ? "text" : "password"} 
-                          value={passwords.current}
-                          onChange={(e) => setPasswords({...passwords, current: e.target.value})}
-                          placeholder="••••••••" 
-                          className="w-full bg-white border-none rounded-2xl py-4 px-6 font-bold text-slate-700 outline-none focus:ring-4 focus:ring-brand-gold/10 transition-all border border-slate-100 shadow-sm" 
-                        />
-                        <button 
-                          onClick={() => setShowPassword(!showPassword)}
-                          className="absolute right-6 top-1/2 -translate-y-1/2 text-slate-300 hover:text-brand-gold transition-colors"
-                        >
-                          {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
-                        </button>
-                      </div>
-                    </div>
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                      <div className="space-y-1.5">
-                        <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest ml-4">Nova Senha</label>
-                        <input 
-                          type="password" 
-                          value={passwords.new}
-                          onChange={(e) => setPasswords({...passwords, new: e.target.value})}
-                          placeholder="Mínimo 8 caracteres" 
-                          className="w-full bg-white border-none rounded-2xl py-4 px-6 font-bold text-slate-700 outline-none focus:ring-4 focus:ring-brand-gold/10 transition-all border border-slate-100 shadow-sm" 
-                        />
-                      </div>
-                      <div className="space-y-1.5">
-                        <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest ml-4">Confirmar Nova Senha</label>
-                        <input 
-                          type="password" 
-                          value={passwords.confirm}
-                          onChange={(e) => setPasswords({...passwords, confirm: e.target.value})}
-                          placeholder="Repita a senha" 
-                          className="w-full bg-white border-none rounded-2xl py-4 px-6 font-bold text-slate-700 outline-none focus:ring-4 focus:ring-brand-gold/10 transition-all border border-slate-100 shadow-sm" 
-                        />
-                      </div>
-                    </div>
+              <div className="space-y-4 bg-slate-50 p-6 rounded-sm border border-slate-200 shadow-sm">
+                 <div className="space-y-1.5">
+                   <label className="text-[9px] font-black text-slate-600 uppercase tracking-widest">Senha Operacional Atual</label>
+                   <div className="relative">
+                     <input 
+                       type={showPassword ? "text" : "password"} 
+                       value={passwords.current}
+                       onChange={(e) => setPasswords({...passwords, current: e.target.value})}
+                       placeholder="••••••••" 
+                       className="w-full bg-white border border-slate-200 rounded-sm py-2 px-3 font-bold text-xs text-slate-800 outline-none focus:border-brand-navy transition-colors" 
+                     />
+                     <button 
+                       onClick={() => setShowPassword(!showPassword)}
+                       className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-brand-navy transition-colors"
+                     >
+                       {showPassword ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
+                     </button>
+                   </div>
+                 </div>
+                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2">
+                   <div className="space-y-1.5">
+                     <label className="text-[9px] font-black text-brand-navy uppercase tracking-widest">Nova Senha</label>
+                     <input 
+                       type="password" 
+                       value={passwords.new}
+                       onChange={(e) => setPasswords({...passwords, new: e.target.value})}
+                       placeholder="Mín. 8 caracteres" 
+                       className="w-full bg-white border border-slate-200 rounded-sm py-2 px-3 font-bold text-xs text-slate-800 outline-none focus:border-brand-navy focus:ring-1 focus:ring-brand-navy/20 transition-colors" 
+                     />
+                   </div>
+                   <div className="space-y-1.5">
+                     <label className="text-[9px] font-black text-brand-navy uppercase tracking-widest">Confirmar Senha</label>
+                     <input 
+                       type="password" 
+                       value={passwords.confirm}
+                       onChange={(e) => setPasswords({...passwords, confirm: e.target.value})}
+                       placeholder="Repita a senha" 
+                       className="w-full bg-white border border-slate-200 rounded-sm py-2 px-3 font-bold text-xs text-slate-800 outline-none focus:border-brand-navy focus:ring-1 focus:ring-brand-navy/20 transition-colors" 
+                     />
+                   </div>
                  </div>
               </div>
 
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                 <div className="p-6 bg-emerald-50 rounded-3xl border border-emerald-100 flex items-center justify-between shadow-sm">
-                    <div className="space-y-1">
-                       <h4 className="font-black text-emerald-800 text-xs uppercase italic">Duplo Fator (2FA)</h4>
-                       <p className="text-[10px] text-emerald-600 font-bold">Proteção Extra via E-mail</p>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2">
+                 {/* 2FA MOCK */}
+                 <div className="flex items-center justify-between p-4 bg-white border border-slate-200 rounded-sm shadow-sm">
+                    <div className="space-y-0.5">
+                       <h4 className="font-black text-slate-800 text-[10px] uppercase tracking-widest flex items-center gap-1.5">
+                         MFA <span className="text-[8px] bg-slate-100 text-slate-500 px-1 py-0.5 rounded-sm">Duplo Fator</span>
+                       </h4>
+                       <p className="text-[8px] text-slate-400 font-black uppercase tracking-widest">Offline em Campo</p>
                     </div>
-                    <div className="w-12 h-6 bg-emerald-500 rounded-full flex items-center px-1">
-                       <div className="w-4 h-4 bg-white rounded-full translate-x-6" />
+                    <div className="w-8 h-4 bg-slate-200 border border-slate-300 rounded-sm p-px cursor-not-allowed">
+                       <div className="w-3 h-3 bg-white border border-slate-300 rounded-sm" />
                     </div>
                  </div>
-
-                 <div className="p-6 bg-slate-100 rounded-3xl border border-slate-200 flex items-center justify-between opacity-50 shadow-sm">
-                    <div className="space-y-1">
-                       <h4 className="font-black text-slate-600 text-xs uppercase italic tracking-tighter">Limitar Sessões</h4>
-                       <p className="text-[10px] text-slate-400 font-bold italic">Impedir logins múltiplos</p>
+                 {/* SESSIONS Limit */}
+                 <div className="flex items-center justify-between p-4 bg-white border border-slate-200 rounded-sm shadow-sm">
+                    <div className="space-y-0.5">
+                       <h4 className="font-black text-slate-800 text-[10px] uppercase tracking-widest">Sessão Exclusiva</h4>
+                       <p className="text-[8px] text-slate-400 font-black uppercase tracking-widest">Autologoff noutras guias</p>
                     </div>
-                    <div className="w-12 h-6 bg-slate-300 rounded-full flex items-center px-1">
-                       <div className="w-4 h-4 bg-white rounded-full translate-x-0" />
+                    <div className="w-8 h-4 bg-brand-green border border-brand-green rounded-sm p-px cursor-pointer">
+                       <div className="w-3 h-3 bg-white rounded-sm translate-x-4 transition-transform shadow-sm" />
                     </div>
                  </div>
               </div>
@@ -338,57 +360,56 @@ export default function SettingsPage() {
           )}
 
           {activeTab === 'usuarios' && user?.role === 'ADMIN' && (
-            <UserManagementTab />
-          )}
-
-          {activeTab === 'obra' && (
-            <div className="space-y-10 animate-in slide-in-from-right-10 duration-500">
-               <div className="space-y-2">
-                  <h3 className="text-2xl font-black text-slate-800 italic uppercase flex items-center gap-3">
-                    <HardHat className="w-7 h-7 text-brand-gold" />
-                    Parâmetros Críticos de Obra
-                  </h3>
-                  <p className="text-slate-400 text-xs font-bold uppercase tracking-widest">Defina os gatilhos para alertas e cálculos de produtividade</p>
-               </div>
-
-               <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-                  <div className="space-y-4 p-8 bg-slate-50 rounded-[2.5rem] border border-slate-100">
-                     <div className="flex items-center gap-3 mb-2">
-                        <Clock className="w-5 h-5 text-brand-gold" />
-                        <h4 className="font-black text-slate-800 text-xs uppercase italic">Jornada de Trabalho</h4>
-                     </div>
-                     <div className="space-y-2">
-                        <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest ml-4">Horas Úteis por Dia (H.H.)</label>
-                        <input type="number" defaultValue="8.8" className="w-full bg-white border-none rounded-2xl py-4 px-6 font-black text-slate-700 outline-none focus:ring-4 focus:ring-brand-gold/10 shadow-sm" />
-                     </div>
-                  </div>
-
-                  <div className="space-y-4 p-8 bg-slate-50 rounded-[2.5rem] border border-slate-100">
-                     <div className="flex items-center gap-3 mb-2">
-                        <TrendingDown className="w-5 h-5 text-rose-500" />
-                        <h4 className="font-black text-slate-800 text-xs uppercase italic">Gatilho de Atraso</h4>
-                     </div>
-                     <div className="space-y-2">
-                        <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest ml-4">% Desvio Curva S (Alerta)</label>
-                        <input type="number" defaultValue="5" className="w-full bg-white border-none rounded-2xl py-4 px-6 font-black text-slate-700 outline-none focus:ring-4 focus:ring-brand-gold/10 shadow-sm" />
-                     </div>
-                  </div>
-               </div>
-
-               <div className="p-8 bg-brand-dark rounded-[2.5rem] text-white flex items-center justify-between shadow-2xl relative overflow-hidden">
-                  <div className="relative z-10 space-y-1">
-                     <h4 className="text-lg font-black italic">Modo de Auditoria Contínua</h4>
-                     <p className="text-slate-400 text-xs font-bold uppercase tracking-widest">Validar todos os checklists via I.A. antes da aprovação final</p>
-                  </div>
-                  <div className="relative z-10 w-14 h-8 bg-brand-green rounded-full p-1 cursor-pointer">
-                     <div className="w-6 h-6 bg-white rounded-full shadow-lg translate-x-6 transition-transform" />
-                  </div>
-                  <div className="absolute top-0 right-0 w-32 h-32 bg-brand-gold/10 blur-[40px] rounded-full" />
-               </div>
+            <div className="animate-in slide-in-from-right-10 duration-500">
+               <UserManagementTab />
             </div>
           )}
 
-          <div className="absolute -bottom-20 -right-20 w-96 h-96 bg-brand-gold/5 blur-[120px] rounded-full" />
+          {activeTab === 'obra' && (
+            <div className="space-y-6 animate-in slide-in-from-right-10 duration-500">
+               <div className="border-b border-slate-100 pb-3 flex items-center gap-2">
+                 <HardHat className="w-4 h-4 text-brand-gold" />
+                 <div>
+                   <h3 className="text-xs font-black text-slate-800 uppercase tracking-widest">Métricas & Gatilhos</h3>
+                   <p className="text-slate-400 text-[9px] font-black uppercase tracking-widest mt-1">Produtividade Base</p>
+                 </div>
+               </div>
+
+               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <div className="p-4 bg-white border border-slate-200 rounded-sm shadow-sm space-y-3">
+                     <div className="flex items-center gap-2 mb-2">
+                        <Clock className="w-4 h-4 text-brand-navy" />
+                        <h4 className="font-black text-slate-800 text-[10px] uppercase tracking-widest">Turno Normal</h4>
+                     </div>
+                     <div className="space-y-1.5">
+                        <label className="text-[9px] font-black text-slate-600 uppercase tracking-widest">CH Efetiva (Horas/Dia)</label>
+                        <input type="number" step="0.1" defaultValue="8.8" className="w-full bg-slate-50 border border-slate-200 rounded-sm py-2 px-3 font-black text-xs text-slate-800 outline-none focus:border-brand-navy transition-colors" />
+                     </div>
+                  </div>
+
+                  <div className="p-4 bg-white border border-rose-200 rounded-sm shadow-sm space-y-3">
+                     <div className="flex items-center gap-2 mb-2">
+                        <TrendingDown className="w-4 h-4 text-rose-500" />
+                        <h4 className="font-black text-rose-700 text-[10px] uppercase tracking-widest">Curva S (Desvio)</h4>
+                     </div>
+                     <div className="space-y-1.5">
+                        <label className="text-[9px] font-black text-rose-600 uppercase tracking-widest">Tolerância Atraso (%)</label>
+                        <input type="number" defaultValue="5" className="w-full bg-rose-50 border border-rose-200 rounded-sm py-2 px-3 font-black text-xs text-rose-800 outline-none focus:border-rose-500 transition-colors" />
+                     </div>
+                  </div>
+               </div>
+
+               <div className="p-4 bg-slate-50 border border-slate-200 rounded-sm shadow-sm flex items-center justify-between mt-2">
+                  <div className="space-y-0.5">
+                     <h4 className="text-[10px] font-black text-slate-800 uppercase tracking-widest">Regra de Fechamento</h4>
+                     <p className="text-[9px] text-slate-500 font-bold uppercase tracking-widest">Obrigar fotos em RDOs Diários</p>
+                  </div>
+                  <div className="w-10 h-5 bg-brand-navy border border-brand-navy rounded-sm p-0.5 cursor-pointer shadow-sm">
+                     <div className="w-4 h-4 bg-white rounded-sm translate-x-5 transition-transform" />
+                  </div>
+               </div>
+            </div>
+          )}
         </main>
       </div>
     </div>

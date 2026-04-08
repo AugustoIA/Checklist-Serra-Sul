@@ -69,8 +69,8 @@ export default function LoginPage() {
                 </svg>
              </div>
           </div>
-          <h1 className="text-xs font-black text-white/40 uppercase tracking-[0.5em] mb-2">Serra Sul Real Estate</h1>
-          <h2 className="text-3xl font-black text-white tracking-tight italic uppercase">Portal de Acesso</h2>
+          <h1 className="text-xs font-bold text-white/40 uppercase tracking-[0.5em] mb-2">Serra Sul Real Estate</h1>
+          <h2 className="text-3xl font-bold text-white tracking-tight italic uppercase">Portal de Acesso</h2>
         </div>
 
         {/* Login Form */}
@@ -79,13 +79,13 @@ export default function LoginPage() {
           {error && (
             <div className="mb-8 p-4 bg-rose-500/10 border border-rose-500/20 rounded-2xl flex items-center gap-3 text-rose-400 animate-in slide-in-from-top-4 duration-300">
               <AlertCircle className="w-5 h-5 flex-shrink-0" />
-              <p className="text-xs font-black uppercase tracking-tight leading-tight">{error}</p>
+              <p className="text-xs font-bold uppercase tracking-tight leading-tight">{error}</p>
             </div>
           )}
 
           <form onSubmit={handleLogin} className="space-y-6">
             <div className="space-y-2">
-              <label className="text-[10px] font-black text-white/30 uppercase tracking-[0.2em] ml-2">Identificação</label>
+              <label className="text-[10px] font-bold text-white/30 uppercase tracking-[0.2em] ml-2">Identificação</label>
               <div className="relative group">
                 <Mail className="absolute left-5 top-1/2 -translate-y-1/2 w-4 h-4 text-white/20 group-focus-within:text-brand-green transition-colors" />
                 <input 
@@ -101,7 +101,7 @@ export default function LoginPage() {
 
             <div className="space-y-2">
               <div className="flex justify-between items-end px-2">
-                <label className="text-[10px] font-black text-white/30 uppercase tracking-[0.2em]">Senha</label>
+                <label className="text-[10px] font-bold text-white/30 uppercase tracking-[0.2em]">Senha</label>
               </div>
               <div className="relative group">
                 <Lock className="absolute left-5 top-1/2 -translate-y-1/2 w-4 h-4 text-white/20 group-focus-within:text-brand-green transition-colors" />
@@ -119,7 +119,7 @@ export default function LoginPage() {
             <button 
               type="submit" 
               disabled={isLoading}
-              className="w-full bg-brand-green text-black py-5 rounded-2xl font-black text-sm flex items-center justify-center gap-3 hover:bg-brand-green/90 active:scale-95 transition-all shadow-xl shadow-brand-green/20 disabled:opacity-50"
+              className="w-full bg-brand-green text-black py-5 rounded-2xl font-bold text-sm flex items-center justify-center gap-3 hover:bg-brand-green/90 active:scale-95 transition-all shadow-xl shadow-brand-green/20 disabled:opacity-50"
             >
               {isLoading ? (
                 <Loader2 className="w-5 h-5 animate-spin" />
@@ -130,7 +130,7 @@ export default function LoginPage() {
           </form>
           
           <div className="mt-10 pt-8 border-t border-white/5 text-center">
-             <p className="text-[10px] font-black text-white/20 uppercase tracking-[0.3em]">
+             <p className="text-[10px] font-bold text-white/20 uppercase tracking-[0.3em]">
                Integrated Management Platform
              </p>
           </div>

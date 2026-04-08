@@ -10,6 +10,13 @@ const inter = Inter({ subsets: ['latin'], variable: '--font-inter' });
 export const metadata: Metadata = {
   title: 'Checklist Serra Sul | Gestão de Obras',
   description: 'Sistema oficial de inspeção e gestão de obras Serra Sul - Padrão Vale S.A.',
+  viewport: 'width=device-width, initial-scale=1, maximum-scale=1, user-scalable=0, viewport-fit=cover',
+  themeColor: '#007A66',
+  appleWebApp: {
+    capable: true,
+    statusBarStyle: 'black-translucent',
+    title: 'Serra Sul SST',
+  },
 };
 
 export default function RootLayout({
@@ -19,7 +26,7 @@ export default function RootLayout({
 }) {
   return (
     <html lang="pt-BR">
-      <body className={`${inter.variable} font-sans bg-slate-50 text-slate-800 antialiased`}>
+      <body className={`${inter.variable} font-sans bg-slate-50 text-slate-900 antialiased selection:bg-emerald-500/30`}>
         <Providers>
           <LayoutShell>
             {children}

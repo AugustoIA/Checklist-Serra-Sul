@@ -80,31 +80,32 @@ export async function createRelatorioDiario(data: RDOFormData, fotos: string[] =
   return { success: true, id: rdo.id };
 }
 
-// 2. Upload de Foto (com fallback para Base64 caso Bucket não exista)
+// 2. Upload de Foto (Exclusivo via Storage)
 export async function uploadRDOPhoto(fileBase64: string, fileName: string, contentType: string) {
   const supabase = createSupabaseServerClient();
   
-  const base64Data = fileBase64.split(',')[1] || fileBase64;
-  const buffer = Buffer.from(base64Data, 'base64');
-  const filePath = `public/${Date.now()}_${fileName}`;
+  try {
+    const base64Data = fileBase64.split('base64,')[1] || fileBase64;
+    const buffer = Buffer.from(base64Data, 'base64');
+    const filePath = `obras/rdo/${Date.now()}_${fileName}`;
 
-  // Tenta upload no Storage
-  const { error } = await supabase.storage
-    .from('rdo-fotos')
-    .upload(filePath, buffer, { contentType, upsert: true });
+    // Upload para o bucket 'checklists' (ou 'rdo-fotos' se preferir manter separado)
+    // Vamos centralizar no 'checklists' para facilitar a gestão de políticas de acesso
+    const { error } = await supabase.storage
+      .from('checklists')
+      .upload(filePath, buffer, { contentType, upsert: true });
 
-  if (!error) {
+    if (error) throw error;
+
     const { data: { publicUrl } } = supabase.storage
-      .from('rdo-fotos')
+      .from('checklists')
       .getPublicUrl(filePath);
-    return { success: true, url: publicUrl };
-  }
 
-  // FALLBACK: Storage não disponível → retornar o Base64 diretamente
-  // (será salvo como data URI na coluna url_foto da tabela rdo_fotos)
-  console.warn('[RDO] Storage upload falhou, usando fallback Base64:', error.message);
-  const dataUri = fileBase64.startsWith('data:') ? fileBase64 : `data:${contentType};base64,${base64Data}`;
-  return { success: true, url: dataUri, isFallback: true };
+    return { success: true, url: publicUrl };
+  } catch (error: any) {
+    console.error('[RDO] Erro no upload Storage:', error.message);
+    return { success: false, error: error.message };
+  }
 }
 
 // 3. Buscar Relatórios

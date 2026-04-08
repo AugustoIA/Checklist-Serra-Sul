@@ -335,6 +335,7 @@ export const generateOSPDF = (os: any) => {
       ['Empresa:', os.empresa || 'N/A', 'Status:', (os.status || 'N/A').toUpperCase()],
       ['Valor da OS:', `R$ ${os.valor || '0,00'}`, 'Tipo de Escopo:', os.tipo_escopo || 'N/A'],
       ['Prazo:', os.prazo_estimado ? new Date(os.prazo_estimado).toLocaleDateString('pt-BR') : 'N/A', 'Imóveis:', locsText],
+      ['Checklists:', os.checklist_vinculado || 'Nenhum Adicionado', '', ''],
     ],
     styles: { fontSize: 9, cellPadding: 2 },
     columnStyles: { 3: { cellWidth: 80 } },
@@ -809,3 +810,213 @@ export const generateFinalizacaoPDF = async (fin: any) => {
   // FINAL DOWNLOAD TRIGGER
   triggerPDFDownload(doc, fileName);
 };
+
+// ─────────────────────────────────────────────────────────────────────────────
+// INSPEÇÃO ESCOLAR — PDF Estruturado (Paleta Oficial Vale S.A.)
+// ─────────────────────────────────────────────────────────────────────────────
+export const generateSchoolInspectionPDF = async (inspecao: any) => {
+  const doc = new jsPDF({ putOnlyUsedFonts: true }) as jsPDFWithAutoTable;
+  const pageWidth = doc.internal.pageSize.getWidth();
+
+  // ── Cores Vale ──────────────────────────────────────────────────────────────
+  const VALE_TEAL:   [number, number, number] = [0, 126, 122];    // #007E7A
+  const VALE_GOLD:   [number, number, number] = [236, 177, 31];   // #ECB11F
+  const VALE_GRAY:   [number, number, number] = [145, 145, 145];  // #919191
+  const DARK:        [number, number, number] = [15, 23, 42];     // Slate 900
+  const WHITE:       [number, number, number] = [255, 255, 255];
+
+  const fileName = `Inspecao_Escolar_${inspecao.num_inspeccao || inspecao.id || 'SST'}.pdf`;
+  doc.setProperties({
+    title: `Inspeção Escolar — ${inspecao.escola_nome}`,
+    subject: 'Inspeção Técnica Escolar — Serra Sul SST',
+    author: 'Serra Sul Engineering',
+    creator: 'jsPDF'
+  });
+
+  // ── Capa / Header ────────────────────────────────────────────────────────────
+  doc.setFillColor(...VALE_TEAL);
+  doc.rect(0, 0, pageWidth, 48, 'F');
+
+  // Faixa amarela no topo (3px)
+  doc.setFillColor(...VALE_GOLD);
+  doc.rect(0, 0, pageWidth, 3, 'F');
+
+  try { doc.addImage('/logo-serra-sul.png', 'PNG', 165, 9, 30, 24); } catch {}
+
+  doc.setTextColor(...WHITE);
+  doc.setFontSize(20);
+  doc.setFont('helvetica', 'bold');
+  doc.text('Inspeção Técnica Escolar', 15, 22);
+
+  doc.setFontSize(9);
+  doc.setFont('helvetica', 'normal');
+  doc.setTextColor(204, 235, 233);
+  doc.text(`N° ${inspecao.num_inspeccao || '—'}   |   Serra Sul Engenharia SST`, 15, 31);
+  doc.text(`Emissão: ${new Date().toLocaleDateString('pt-BR')}`, 15, 38);
+
+  let currentY = 58;
+
+  // ── Dados da Inspeção ────────────────────────────────────────────────────────
+  doc.setTextColor(...DARK);
+  doc.setFontSize(11);
+  doc.setFont('helvetica', 'bold');
+  doc.text('IDENTIFICAÇÃO DA INSPEÇÃO', 15, currentY);
+  currentY += 5;
+
+  autoTable(doc, {
+    startY: currentY,
+    theme: 'plain',
+    body: [
+      ['Unidade Escolar:', inspecao.escola_nome || '—', 'ID SAP:', inspecao.escola_id_sap || '—'],
+      ['Data da Inspeção:', inspecao.data_inspecao ? new Date(inspecao.data_inspecao).toLocaleDateString('pt-BR') : '—', 'Fiscal Responsável:', inspecao.fiscal_nome || 'SST'],
+      ['Total de Ambientes:', (inspecao.itens || []).length, 'Status Geral:', (inspecao.itens || []).some((i: any) => i.status === 'nao_conforme') ? 'NÃO CONFORME' : 'CONFORME'],
+    ],
+    headStyles: { fillColor: [241, 245, 249], textColor: [71, 85, 105], fontStyle: 'bold' },
+    styles: { fontSize: 9, cellPadding: 2.5 },
+    columnStyles: {
+      0: { fontStyle: 'bold', textColor: VALE_GRAY, cellWidth: 38 },
+      2: { fontStyle: 'bold', textColor: VALE_GRAY, cellWidth: 38 },
+    },
+    margin: { left: 15, right: 15 }
+  });
+
+  currentY = (doc as any).lastAutoTable.finalY + 12;
+
+  // ── Tabela de Ambientes ──────────────────────────────────────────────────────
+  doc.setFontSize(11);
+  doc.setFont('helvetica', 'bold');
+  doc.text('AMBIENTES INSPECIONADOS', 15, currentY);
+  currentY += 5;
+
+  const itens: any[] = Array.isArray(inspecao.itens) ? inspecao.itens : [];
+
+  const tableBody = itens.map((item: any, idx: number) => {
+    const statusLabel =
+      item.status === 'conforme'     ? 'Conforme'     :
+      item.status === 'nao_conforme' ? 'Não Conforme' : 'Parcial';
+    return [
+      `${idx + 1}`,
+      item.bloco || '—',
+      item.local || '—',
+      statusLabel,
+      item.descricao_problema || '—',
+      item.data_limite ? new Date(item.data_limite).toLocaleDateString('pt-BR') : '—',
+    ];
+  });
+
+  autoTable(doc, {
+    startY: currentY,
+    head: [['Nº', 'Bloco/Setor', 'Local Específico', 'Status', 'Observações', 'Prazo']],
+    body: tableBody,
+    theme: 'striped',
+    headStyles: { fillColor: VALE_TEAL, textColor: WHITE, fontSize: 8, fontStyle: 'bold' },
+    bodyStyles: { fontSize: 8 },
+    alternateRowStyles: { fillColor: [245, 251, 251] },
+    columnStyles: {
+      0: { cellWidth: 8, halign: 'center' },
+      1: { cellWidth: 28 },
+      2: { cellWidth: 35 },
+      3: {
+        cellWidth: 26,
+        fontStyle: 'bold',
+      },
+      4: { cellWidth: 'auto' },
+      5: { cellWidth: 22, halign: 'center' },
+    },
+    // Colorir status automaticamente
+    didParseCell: (data: any) => {
+      if (data.column.index === 3 && data.section === 'body') {
+        const val = data.cell.text[0];
+        if (val === 'Não Conforme') data.cell.styles.textColor = [220, 38, 38];
+        if (val === 'Conforme')     data.cell.styles.textColor = [5, 150, 105];
+        if (val === 'Parcial')      data.cell.styles.textColor = [180, 120, 0];
+      }
+    },
+    margin: { left: 15, right: 15 }
+  });
+
+  currentY = (doc as any).lastAutoTable.finalY + 15;
+
+  // ── Registro Fotográfico ─────────────────────────────────────────────────────
+  const itensFotos = itens.filter((i: any) => Array.isArray(i.fotos_antes) && i.fotos_antes.length > 0);
+
+  if (itensFotos.length > 0) {
+    if (currentY > 200) { doc.addPage(); currentY = 20; }
+    doc.setFontSize(11);
+    doc.setFont('helvetica', 'bold');
+    doc.setTextColor(...DARK);
+    doc.text('REGISTRO FOTOGRÁFICO', 15, currentY);
+    doc.setFillColor(...VALE_GOLD);
+    doc.rect(15, currentY + 2, 60, 1.5, 'F');
+    currentY += 12;
+
+    for (const item of itensFotos) {
+      if (currentY > 240) { doc.addPage(); currentY = 20; }
+
+      // Sub-cabeçalho do ambiente
+      doc.setFillColor(242, 242, 247);
+      doc.rect(15, currentY, pageWidth - 30, 7, 'F');
+      doc.setFontSize(8);
+      doc.setFont('helvetica', 'bold');
+      doc.setTextColor(...VALE_TEAL);
+      doc.text(`📍 ${item.bloco || 'Bloco'} — ${item.local || 'Local'}`, 18, currentY + 5);
+      doc.setTextColor(...DARK);
+      currentY += 10;
+
+      let col = 0;
+      const imgW = 85, imgH = 55, gap = 10;
+      for (const foto of item.fotos_antes) {
+        if (currentY > 220) { doc.addPage(); currentY = 20; }
+        const xPos = 15 + col * (imgW + gap);
+        try {
+          doc.addImage(foto, 'JPEG', xPos, currentY, imgW, imgH);
+        } catch {}
+        col++;
+        if (col >= 2) { col = 0; currentY += imgH + 8; }
+      }
+      if (col > 0) currentY += imgH + 8;
+      currentY += 4;
+    }
+  }
+
+  // ── Resumo de Conformidade ────────────────────────────────────────────────────
+  if (currentY > 240) { doc.addPage(); currentY = 20; }
+  const conformes    = itens.filter((i: any) => i.status === 'conforme').length;
+  const naoConformes = itens.filter((i: any) => i.status === 'nao_conforme').length;
+  const parciais     = itens.filter((i: any) => i.status === 'parcial').length;
+
+  doc.setFillColor(...DARK);
+  doc.rect(15, currentY, pageWidth - 30, 12, 'F');
+  doc.setTextColor(...WHITE);
+  doc.setFontSize(9);
+  doc.setFont('helvetica', 'bold');
+  doc.text(`CONFORMES: ${conformes}   |   NÃO CONFORMES: ${naoConformes}   |   PARCIAIS: ${parciais}`, pageWidth / 2, currentY + 8, { align: 'center' });
+  currentY += 20;
+
+  // ── Assinaturas ──────────────────────────────────────────────────────────────
+  if (currentY > 250) { doc.addPage(); currentY = 20; }
+  doc.setTextColor(...DARK);
+  doc.setFontSize(8);
+  doc.line(15, currentY + 20, 90, currentY + 20);
+  doc.text('Fiscal Responsável — Serra Sul SST', 15, currentY + 26);
+
+  doc.line(115, currentY + 20, 195, currentY + 20);
+  doc.text('Representante da Unidade Escolar', 115, currentY + 26);
+
+  // ── Paginação ─────────────────────────────────────────────────────────────────
+  const pageCount = (doc as any).internal.getNumberOfPages();
+  for (let i = 1; i <= pageCount; i++) {
+    doc.setPage(i);
+    doc.setFontSize(7);
+    doc.setTextColor(...VALE_GRAY);
+    doc.text(
+      `Pág. ${i}/${pageCount}   |   Serra Sul Engenharia SST   |   Gerado em ${new Date().toLocaleString('pt-BR')}`,
+      pageWidth / 2,
+      doc.internal.pageSize.getHeight() - 8,
+      { align: 'center' }
+    );
+  }
+
+  triggerPDFDownload(doc, fileName);
+};
+

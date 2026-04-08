@@ -24,6 +24,9 @@ import Link from 'next/link';
 import { Skeleton } from '@/components/ui/Skeleton';
 import { toast } from 'sonner';
 import { generateSchoolInspectionPDF } from '@/lib/utils/school-pdf';
+import { uploadImage } from '@/app/actions/storage.actions';
+import { ISchoolEvidence } from '@/types/database.types';
+import { MapPin, Eye } from 'lucide-react';
 
 export default function SchoolDetailClient() {
   const params = useParams();
@@ -70,7 +73,7 @@ export default function SchoolDetailClient() {
     return (
       <div className="max-w-xl mx-auto py-20 text-center">
         <AlertCircle className="w-16 h-16 text-rose-500 mx-auto mb-4" />
-        <h2 className="text-2xl font-black text-slate-800">Inspeção não encontrada</h2>
+        <h2 className="text-2xl font-bold text-slate-800">Inspeção não encontrada</h2>
         <p className="text-slate-500 mt-2">O registro que você procura pode ter sido removido ou o ID está incorreto.</p>
         <Link href="/escolas" className="inline-flex items-center gap-2 mt-6 text-brand-green font-bold hover:underline">
           <ChevronLeft className="w-4 h-4" /> Voltar para a lista
@@ -84,111 +87,130 @@ export default function SchoolDetailClient() {
   const progress = Math.round((resolvedCount / totalCount) * 100);
 
   return (
-    <div className="space-y-8 max-w-5xl mx-auto py-10 pb-32 animate-in fade-in slide-in-from-bottom-4 duration-700">
+    <div className="space-y-6 max-w-5xl mx-auto py-8 pb-32 animate-in fade-in slide-in-from-bottom-2 duration-500">
       {/* Navigation & Actions */}
       <div className="flex items-center justify-between">
-        <Link href="/escolas" className="flex items-center gap-2 text-slate-400 hover:text-slate-800 font-bold transition-all transition-colors">
-          <ChevronLeft className="w-5 h-5" />
-          Voltar para Lista
+        <Link href="/escolas" className="group flex items-center gap-2 text-slate-500 hover:text-brand-green transition-all">
+          <div className="p-2 bg-white rounded-full border border-slate-200 shadow-sm group-hover:border-brand-green/30 group-hover:bg-brand-green/5 transition-all">
+            <ChevronLeft className="w-4 h-4" />
+          </div>
+          <span className="text-xs font-bold uppercase tracking-widest">Lista de Inspeções</span>
         </Link>
         <div className="flex items-center gap-3">
           <button 
             onClick={() => generateSchoolInspectionPDF(inspection)}
-            className="flex items-center gap-2 px-5 py-2.5 bg-brand-gold text-brand-dark rounded-2xl font-black text-xs uppercase tracking-tighter hover:bg-yellow-500 transition-all shadow-lg group border-none"
+            className="flex items-center gap-2 px-5 py-2.5 bg-brand-gold text-brand-dark rounded-xl font-bold text-[10px] uppercase tracking-wider hover:bg-yellow-500 transition-all shadow-lg shadow-brand-gold/20 border-none"
           >
-            <FileText className="w-4 h-4 group-hover:scale-110 transition-transform" />
-            Baixar Relatório (PDF)
+            <FileText className="w-3.5 h-3.5" />
+            Exportar PDF
           </button>
         </div>
       </div>
 
       {/* Main Stats Card */}
-      <div className="bg-white rounded-[2.5rem] border border-slate-200 shadow-sm overflow-hidden border-t-[8px] border-t-brand-green">
-        <div className="p-8 space-y-8">
+      <div className="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden border-t-4 border-t-brand-green">
+        <div className="p-6 md:p-8 space-y-8">
           <div className="flex flex-col md:flex-row md:items-start justify-between gap-8">
-             <div className="space-y-3">
+             <div className="space-y-4">
                 <div className="flex items-center gap-3">
                    {inspection.status === 'concluido' ? (
-                     <span className="px-3 py-1 bg-emerald-50 text-emerald-600 text-[10px] font-black rounded-full uppercase tracking-wider border border-emerald-100 flex items-center gap-1.5">
+                     <span className="px-3 py-1 bg-emerald-50 text-emerald-600 text-[10px] font-bold rounded-lg uppercase tracking-wider border border-emerald-100 flex items-center gap-1.5">
                         <CheckCircle2 className="w-3 h-3" /> Concluído
                      </span>
                    ) : (
-                     <span className="px-3 py-1 bg-amber-50 text-amber-600 text-[10px] font-black rounded-full uppercase tracking-wider border border-amber-100 flex items-center gap-1.5 animate-pulse">
+                     <span className="px-3 py-1 bg-amber-50 text-amber-600 text-[10px] font-bold rounded-lg uppercase tracking-wider border border-amber-100 flex items-center gap-1.5 animate-pulse">
                         <Clock className="w-3 h-3" /> {inspection.status === 'resolvido' ? 'Aguardando Aceite' : 'Pendente'}
                      </span>
                    )}
                 </div>
-                <h1 className="text-4xl font-black text-slate-800 tracking-tight italic flex items-center gap-3">
-                   <School className="w-10 h-10 text-brand-gold" />
-                   {inspection.escola_nome}
-                </h1>
-                <div className="flex flex-wrap items-center gap-6 text-slate-400 font-bold text-xs">
-                   <div className="flex items-center gap-2">
-                      <Hash className="w-4 h-4" /> {inspection.num_inspeccao}
-                   </div>
-                   <div className="flex items-center gap-2">
-                      <Calendar className="w-4 h-4" /> {new Date(inspection.data_inspecao).toLocaleDateString()}
+                
+                <div className="space-y-1">
+                   <h1 className="text-3xl font-extrabold text-slate-900 tracking-tight leading-tight">
+                      {inspection.escola_nome}
+                   </h1>
+                   <div className="flex flex-wrap items-center gap-4 text-slate-500 font-bold text-[10px] uppercase tracking-widest">
+                      <div className="flex items-center gap-1.5 px-2 py-0.5 bg-slate-100 rounded-md">
+                         <Hash className="w-3 h-3 text-slate-400" /> {inspection.num_inspeccao}
+                      </div>
+                      <div className="flex items-center gap-1.5 px-2 py-0.5 bg-slate-100 rounded-md">
+                         <Calendar className="w-3 h-3 text-slate-400" /> {new Date(inspection.data_inspecao).toLocaleDateString()}
+                      </div>
                    </div>
                 </div>
              </div>
-
-             <div className="bg-slate-50 p-6 rounded-3xl border border-slate-100 min-w-[300px] flex flex-col gap-4">
+ 
+             {/* SAP INTEGRATION BLOCK - REFACTORED */}
+             <div className="bg-slate-50/50 p-6 rounded-xl border border-slate-100 min-w-[300px] space-y-4">
                 <div className="flex items-center justify-between">
-                   <span className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Identificação SAP</span>
+                   <div className="flex items-center gap-2">
+                     <div className="w-5 h-5 rounded-full bg-brand-dark/10 flex items-center justify-center">
+                        <div className="w-1.5 h-1.5 rounded-full bg-brand-dark" />
+                     </div>
+                     <span className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Integração SAP</span>
+                   </div>
                    {!isEditingSap && (
-                     <button onClick={() => setIsEditingSap(true)} className="text-[10px] font-black text-brand-gold uppercase hover:underline">Alterar</button>
+                     <button onClick={() => setIsEditingSap(true)} className="text-[9px] font-bold text-brand-gold uppercase tracking-wider hover:underline px-2 py-1 bg-white border border-slate-200 rounded-md shadow-sm">Editar</button>
                    )}
                 </div>
                 
                 {isEditingSap ? (
-                   <div className="flex flex-col gap-2">
-                    <input 
-                      type="text" 
-                      value={sapId} 
-                      onChange={(e) => setSapId(e.target.value)}
-                      className="bg-white border border-slate-200 rounded-xl px-4 py-2 text-sm font-bold text-slate-700 outline-none focus:ring-2 focus:ring-brand-gold/20"
-                      placeholder="Digite o ID SAP..."
-                      autoFocus
-                    />
-                    <div className="flex items-center gap-2">
-                       <button onClick={handleUpdateSap} className="flex-1 bg-brand-dark text-white py-2 rounded-xl text-[10px] font-black uppercase tracking-widest hover:bg-black transition-all">Salvar</button>
-                       <button onClick={() => setIsEditingSap(false)} className="px-3 py-2 bg-slate-200 text-slate-500 rounded-xl"><X className="w-4 h-4" /></button>
-                    </div>
-                  </div>
-                ) : (
-                  <div className="flex items-center gap-3">
-                     <div className="w-10 h-10 bg-white rounded-xl flex items-center justify-center text-slate-300 border border-slate-100">
-                        <FileText className="w-5 h-5" />
+                   <div className="space-y-3">
+                     <input 
+                       type="text" 
+                       value={sapId} 
+                       onChange={(e) => setSapId(e.target.value)}
+                       className="w-full bg-white border border-slate-200 rounded-lg px-4 py-3 text-sm font-bold text-slate-800 outline-none focus:ring-4 focus:ring-brand-gold/10 transition-all"
+                       placeholder="ID SAP de Ordem de Serviço..."
+                       autoFocus
+                     />
+                     <div className="flex items-center gap-2">
+                        <button onClick={handleUpdateSap} className="flex-1 bg-brand-dark text-white py-2.5 rounded-lg text-[10px] font-bold uppercase tracking-widest hover:bg-black transition-all shadow-md">Confirmar</button>
+                        <button onClick={() => setIsEditingSap(false)} className="px-3 py-2.5 bg-slate-200 text-slate-600 rounded-lg hover:bg-slate-300 transition-colors"><X className="w-4 h-4" /></button>
                      </div>
-                     <span className={`text-xl font-black italic ${sapId ? 'text-slate-800' : 'text-slate-300'}`}>
-                        {sapId || 'Não Vinculado'}
-                     </span>
+                   </div>
+                ) : (
+                  <div className="flex items-center gap-4">
+                     <div className="w-12 h-12 bg-white rounded-xl flex items-center justify-center text-slate-400 border border-slate-200 shadow-sm relative">
+                        <FileText className="w-6 h-6" />
+                        <div className="absolute -top-1 -right-1 w-3 h-3 bg-brand-gold rounded-full border-2 border-slate-50" />
+                     </div>
+                     <div className="flex flex-col">
+                        <span className={`text-[13px] font-bold uppercase tracking-tighter ${sapId ? 'text-slate-900' : 'text-slate-300'}`}>
+                           {sapId || 'Aguardando Vínculo'}
+                        </span>
+                        <span className="text-[9px] font-medium text-slate-400">Ref: Auditoria de Manutenção</span>
+                     </div>
                   </div>
                 )}
              </div>
           </div>
-
-          <div className="pt-8 border-t border-slate-100 grid grid-cols-1 md:grid-cols-2 gap-8">
+ 
+          <div className="pt-8 border-t border-slate-100 grid grid-cols-1 md:grid-cols-2 gap-10">
              <div className="space-y-4">
-                <div className="flex items-center justify-between text-[10px] font-black text-slate-400 uppercase tracking-widest">
-                   <span>Progresso de Resolução</span>
-                   <span>{resolvedCount} de {totalCount} Ambientes</span>
+                <div className="flex items-center justify-between text-[11px] font-bold text-slate-500 uppercase tracking-widest">
+                   <div className="flex items-center gap-2">
+                      <CheckCircle2 className="w-3.5 h-3.5 text-brand-green" />
+                      Status de Entrega
+                   </div>
+                   <span className="text-slate-900">{resolvedCount} / {totalCount} <span className="text-slate-300 font-medium">Itens</span></span>
                 </div>
-                <div className="h-3 bg-slate-100 rounded-full overflow-hidden">
+                <div className="h-2 bg-slate-100 rounded-full overflow-hidden">
                    <div 
-                    className="h-full bg-brand-green transition-all duration-1000" 
+                    className="h-full bg-brand-green transition-all duration-1000 relative" 
                     style={{ width: `${progress}%` }} 
-                   />
+                   >
+                      <div className="absolute inset-0 bg-white/20 animate-pulse" />
+                   </div>
                 </div>
              </div>
-             <div className="flex items-center gap-6 divide-x divide-slate-100">
-                <div className="pl-0">
-                   <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Responsável</p>
-                   <p className="text-sm font-bold text-slate-800">Augusto (Auditoria)</p>
+             <div className="flex items-center gap-8 divide-x divide-slate-100 bg-slate-50/50 p-4 rounded-xl border border-slate-100/50">
+                <div className="pl-0 space-y-1">
+                   <p className="text-[9px] font-bold text-slate-400 uppercase tracking-widest">Auditor-Líder</p>
+                   <p className="text-xs font-extrabold text-slate-800">{inspection.responsavel_nome || 'Augusto (Vale)'}</p>
                 </div>
-                <div className="pl-6">
-                   <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Vencimento Geral</p>
-                   <p className="text-sm font-bold text-slate-800">Setembro 2026</p>
+                <div className="pl-8 space-y-1">
+                   <p className="text-[9px] font-bold text-slate-400 uppercase tracking-widest">Deadline Sistema</p>
+                   <p className="text-xs font-extrabold text-slate-800">Setembro 2026</p>
                 </div>
              </div>
           </div>
@@ -196,15 +218,15 @@ export default function SchoolDetailClient() {
       </div>
 
       {/* Items Section */}
-      <div className="space-y-6">
-         <div className="flex items-center justify-between">
-            <h3 className="text-2xl font-black text-slate-800 italic">Ambientes Inspecionados</h3>
-            <div className="flex items-center gap-2 text-[10px] font-black text-slate-400 uppercase tracking-widest bg-slate-100 px-4 py-2 rounded-full">
+      <div className="space-y-8">
+         <div className="flex items-center justify-between border-b border-slate-200 pb-4">
+            <h3 className="text-2xl font-black text-slate-900 tracking-tight">Ambientes Inspecionados</h3>
+            <div className="flex items-center gap-2 text-[10px] font-bold text-slate-500 uppercase tracking-[0.2em] bg-white border border-slate-200 px-4 py-1.5 rounded-lg shadow-sm">
                Setorização por Bloco
             </div>
          </div>
 
-         <div className="grid grid-cols-1 gap-8">
+         <div className="grid grid-cols-1 gap-6">
             {inspection.items?.map((item: any) => (
               <ResolutionCard key={item.id} item={item} refetch={refetch} />
             ))}
@@ -212,13 +234,13 @@ export default function SchoolDetailClient() {
       </div>
 
       {/* Footer Audit Message */}
-      <div className="bg-brand-dark p-8 rounded-[2.5rem] flex items-center gap-8 shadow-2xl relative overflow-hidden">
-         <div className="relative z-10 p-5 bg-white/10 rounded-3xl text-brand-gold border border-white/10">
-            <AlertCircle className="w-10 h-10" />
+      <div className="bg-brand-dark p-6 rounded-2xl flex items-center gap-6 shadow-xl relative overflow-hidden">
+         <div className="relative z-10 p-4 bg-white/10 rounded-xl text-brand-gold border border-white/10">
+            <AlertCircle className="w-6 h-6" />
          </div>
-         <div className="relative z-10 space-y-1">
-            <h4 className="text-white text-xl font-black italic">Rastreabilidade Total</h4>
-            <p className="text-slate-400 text-sm font-medium italic">Cada alteração neste registro é carimbada com data e usuário. A resolução de um item exige evidência fotográfica obrigatória conforme norma interna.</p>
+         <div className="relative z-10 space-y-0.5">
+            <h4 className="text-white text-lg font-bold tracking-tight">Rastreabilidade Total</h4>
+            <p className="text-slate-400 text-[11px] font-medium opacity-80">Cada alteração neste registro é carimbada com data e usuário. A resolução exige evidência fotográfica obrigatória.</p>
          </div>
          <div className="absolute top-0 right-0 w-64 h-64 bg-brand-gold/10 blur-[100px] rounded-full -mr-32 -mt-20 opacity-30" />
       </div>
@@ -231,7 +253,8 @@ function ResolutionCard({ item, refetch }: { item: any, refetch: () => void }) {
   const resolveMutation = useResolveSchoolItem();
   const [isResolving, setIsResolving] = useState(false);
   const [solucao, setSolucao] = useState('');
-  const [fotosDepois, setFotosDepois] = useState<string[]>([]);
+  const [fotosDepois, setFotosDepois] = useState<ISchoolEvidence[]>([]);
+  const [previewPhoto, setPreviewPhoto] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   const handleAddPhoto = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -241,9 +264,17 @@ function ResolutionCard({ item, refetch }: { item: any, refetch: () => void }) {
     const reader = new FileReader();
     reader.onloadend = () => {
       const base64 = reader.result as string;
-      setFotosDepois(prev => [...prev, base64]);
+      setFotosDepois(prev => [...prev, {
+        url: base64,
+        local: '',
+        comentario: ''
+      }]);
     };
     reader.readAsDataURL(file);
+  };
+
+  const updatePhotoDetail = (idx: number, field: 'local' | 'comentario', value: string) => {
+    setFotosDepois(prev => prev.map((item, i) => i === idx ? { ...item, [field]: value } : item));
   };
 
   const removePhoto = (idx: number) => {
@@ -256,95 +287,137 @@ function ResolutionCard({ item, refetch }: { item: any, refetch: () => void }) {
       return;
     }
 
+    // Validação de campos das evidências
+    const incompleteEvidences = fotosDepois.some(ev => !ev.local || !ev.comentario);
+    if (incompleteEvidences) {
+      toast.error('Preencha o local e comentário de todas as fotos de evidência.');
+      return;
+    }
+
     setIsSubmitting(true);
     try {
+      // 1. Upload das fotos Base64 para o Supabase Storage
+      const uploadedEvidences: ISchoolEvidence[] = [];
+      for (const ev of fotosDepois) {
+        if (ev.url.startsWith('data:image')) {
+          const res = await uploadImage(ev.url, 'checklists', 'escolas/resolucoes');
+          if (!res.success) throw new Error(res.error);
+          uploadedEvidences.push({ ...ev, url: res.url });
+        } else {
+          uploadedEvidences.push(ev);
+        }
+      }
+
+      // 2. Salvar a resolução com as evidências estruturadas
       await resolveMutation.mutateAsync({
         itemId: item.id,
         data: {
           descricao_solucao: solucao,
-          fotos_depois: fotosDepois
+          fotos_depois: uploadedEvidences
         }
       });
       toast.success('Ambiente marcado como resolvido!');
       setIsResolving(false);
       refetch();
-    } catch (err) {
-      toast.error('Erro ao salvar resolução.');
+    } catch (err: any) {
+      console.error('Erro ao salvar resolução:', err);
+      toast.error(err.message || 'Erro ao salvar resolução.');
     } finally {
       setIsSubmitting(false);
     }
   };
 
   return (
-    <div className={`bg-white rounded-[2.5rem] border overflow-hidden shadow-sm transition-all duration-500 ${item.concluido ? 'border-emerald-200' : 'border-slate-200 hover:shadow-xl'}`}>
+    <div className={`bg-white rounded-2xl border overflow-hidden shadow-sm transition-all duration-300 ${item.concluido ? 'border-emerald-200' : 'border-slate-200 hover:shadow-md'}`}>
        {/* Card Top Label */}
-       <div className={`px-8 py-4 flex items-center justify-between ${item.concluido ? 'bg-emerald-50' : 'bg-slate-50'}`}>
+       <div className={`px-6 py-3.5 flex items-center justify-between border-b ${item.concluido ? 'bg-emerald-50/50 border-emerald-100' : 'bg-slate-50 border-slate-100'}`}>
           <div className="flex items-center gap-3">
-             <span className={`text-[10px] font-black uppercase tracking-widest px-3 py-1 rounded-full ${item.concluido ? 'bg-emerald-500 text-white' : 'bg-slate-900 text-white'}`}>
+             <span className={`text-[9px] font-black uppercase tracking-widest px-2.5 py-1 rounded-md ${item.concluido ? 'bg-emerald-500 text-white shadow-sm' : 'bg-slate-800 text-white shadow-sm'}`}>
                 {item.bloco}
              </span>
-             <h4 className="text-sm font-black text-slate-700 italic">{item.local}</h4>
+             <h4 className="text-[13px] font-extrabold text-slate-800 tracking-tight">{item.local}</h4>
           </div>
           {item.concluido ? (
-            <div className="flex items-center gap-2 text-emerald-600 font-bold text-xs">
-               <CheckCircle2 className="w-4 h-4" /> Resolvido em {new Date(item.data_solucao).toLocaleDateString()}
+            <div className="flex items-center gap-1.5 text-emerald-600 font-bold text-[10px] uppercase tracking-wider">
+               <CheckCircle2 className="w-3.5 h-3.5" /> Concluído
             </div>
           ) : (
-            <div className="flex items-center gap-2 text-amber-600 font-bold text-[10px] uppercase">
-               <Clock className="w-4 h-4" /> Limite: {new Date(item.data_limite).toLocaleDateString()}
+            <div className="flex items-center gap-1.5 text-slate-500 font-bold text-[10px] uppercase tracking-widest bg-white/60 px-2 py-0.5 rounded border border-slate-200">
+               <Clock className="w-3 h-3 text-amber-500" /> Vence em {new Date(item.data_limite).toLocaleDateString()}
             </div>
           )}
        </div>
 
-       <div className="p-8 grid grid-cols-1 lg:grid-cols-2 gap-12">
+       <div className="p-6 grid grid-cols-1 lg:grid-cols-2 gap-10">
           {/* PROBLEM SIDE */}
           <div className="space-y-6">
-             <div className="space-y-2">
-                <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest italic">Problema Identificado (Apresentado)</p>
-                <div className="p-5 bg-slate-50 rounded-2xl border border-slate-100 text-sm font-bold text-slate-700 leading-relaxed italic">
-                   "{item.descricao_problema}"
+             <div className="space-y-2.5">
+                <p className="text-[10px] font-bold text-slate-500 uppercase tracking-widest flex items-center gap-2">
+                   <AlertCircle className="w-3 h-3 text-rose-500" />
+                   Problema Apresentado
+                </p>
+                <div className="p-4 bg-slate-50 rounded-xl border border-slate-100 text-[13px] font-medium text-slate-700 leading-relaxed">
+                   {item.descricao_problema}
                 </div>
              </div>
              
              <div className="space-y-3">
-                <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Fotos de Evidência (Antes)</p>
+                <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest font-mono">Evidência Original</p>
                 <div className="flex flex-wrap gap-3">
-                   {item.fotos_antes?.map((url: string, i: number) => (
-                     <div key={i} className="group relative w-24 h-24 rounded-2xl overflow-hidden border border-slate-200 shadow-sm transition-all hover:scale-110 z-10">
-                        <img src={url} alt="Antes" className="w-full h-full object-cover" />
-                        <div className="absolute inset-0 bg-brand-gold/20 opacity-0 group-hover:opacity-100 transition-opacity" />
-                     </div>
-                   ))}
+                   {item.fotos_antes?.map((ev: any, i: number) => {
+                     const isStructured = typeof ev === 'object' && ev !== null;
+                     const url = isStructured ? ev.url : ev;
+                     const local = isStructured ? ev.local : 'Registro Visual';
+                     const comentario = isStructured ? ev.comentario : '';
+ 
+                     return (
+                       <div key={i} className="bg-white rounded-xl border border-slate-200 overflow-hidden flex flex-col group transition-all hover:border-slate-300 w-full sm:w-[calc(50%-6px)]">
+                          <div className="px-3 py-1.5 bg-slate-50 border-b border-slate-100 flex items-center gap-2">
+                             <MapPin className="w-2.5 h-2.5 text-brand-teal" />
+                             <span className="text-[9px] font-black text-slate-600 truncate uppercase tracking-tighter">{local}</span>
+                          </div>
+                          <div className="aspect-video relative cursor-pointer overflow-hidden" onClick={() => setPreviewPhoto(url)}>
+                             <img src={url} alt="Antes" className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
+                          </div>
+                          {comentario && (
+                            <div className="p-2.5 bg-slate-50/50 text-[10px] font-medium text-slate-500 italic leading-tight border-t border-slate-100">
+                               {comentario}
+                            </div>
+                          )}
+                       </div>
+                     );
+                   })}
                 </div>
              </div>
           </div>
 
           {/* RESOLUTION SIDE */}
           <div className="relative">
-             <div className="absolute inset-y-0 -left-6 w-[1px] bg-slate-100 hidden lg:block" />
+             <div className="absolute inset-y-0 -left-5 w-[1px] bg-slate-100 hidden lg:block" />
              
              {!item.concluido ? (
-               <div className="space-y-6">
-                  {!isResolving ? (
-                    <div className="h-full flex flex-col items-center justify-center py-10 text-center space-y-4">
-                       <div className="p-5 bg-slate-50 rounded-[2rem] text-slate-300">
-                          <Plus className="w-10 h-10" />
-                       </div>
-                       <div>
-                          <p className="text-sm font-bold text-slate-400 italic">Ainda não há resolução para este ambiente.</p>
-                          <button 
-                            onClick={() => setIsResolving(true)}
-                            className="mt-4 px-6 py-3 bg-brand-green text-white rounded-2xl font-black text-xs uppercase tracking-widest hover:bg-emerald-700 transition-all shadow-xl shadow-brand-green/20"
-                          >
-                             Registrar Reparo
-                          </button>
-                       </div>
-                    </div>
-                  ) : (
+                <div className="space-y-6">
+                   {!isResolving ? (
+                     <div className="h-full flex flex-col items-center justify-center py-12 text-center space-y-5 bg-slate-50/30 rounded-xl border border-dashed border-slate-200">
+                        <div className="w-16 h-16 bg-white rounded-2xl flex items-center justify-center text-slate-200 border border-slate-100 shadow-sm">
+                           <Clock className="w-8 h-8" />
+                        </div>
+                        <div className="space-y-1">
+                           <p className="text-sm font-extrabold text-slate-800">Pendente de Resolução</p>
+                           <p className="text-[11px] font-medium text-slate-400 max-w-[200px] mx-auto">Este item aguarda registro de reparo e evidência fotográfica.</p>
+                        </div>
+                        <button 
+                          onClick={() => setIsResolving(true)}
+                          className="px-8 py-3 bg-brand-green text-white rounded-xl font-black text-[10px] uppercase tracking-wider hover:bg-emerald-700 transition-all shadow-lg shadow-emerald-500/10 active:scale-95"
+                        >
+                           Registrar Reparo
+                        </button>
+                     </div>
+                   ) : (
                     <div className="space-y-6 animate-in fade-in zoom-in-95 duration-300">
                        <div className="flex items-center justify-between">
-                          <p className="text-[10px] font-black text-brand-green uppercase tracking-widest italic">Formulário de Solução</p>
-                          <button onClick={() => setIsResolving(false)} className="text-[10px] font-black text-slate-400 uppercase">Cancelar</button>
+                          <p className="text-[10px] font-bold text-brand-green uppercase tracking-widest italic">Formulário de Solução</p>
+                          <button onClick={() => setIsResolving(false)} className="text-[10px] font-bold text-slate-400 uppercase">Cancelar</button>
                        </div>
                        
                        <div className="space-y-2">
@@ -356,23 +429,46 @@ function ResolutionCard({ item, refetch }: { item: any, refetch: () => void }) {
                           />
                        </div>
 
-                       <div className="space-y-3">
-                          <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Fotos do Depois (Obrigatório)</p>
-                          <div className="flex flex-wrap gap-3">
-                             {fotosDepois.map((url, i) => (
-                               <div key={i} className="relative w-24 h-24 rounded-2xl overflow-hidden border-2 border-brand-green shadow-md">
-                                  <img src={url} alt="Depois" className="w-full h-full object-cover" />
-                                  <button 
-                                    onClick={() => removePhoto(i)}
-                                    className="absolute top-1 right-1 bg-rose-500 text-white rounded-full p-1 shadow-md hover:bg-rose-600"
-                                  >
-                                     <X className="w-3 h-3" />
-                                  </button>
+                       <div className="space-y-4">
+                          <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Fotos do Depois (Evidência de Reparo)</p>
+                          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                             {fotosDepois.map((ev, i) => (
+                               <div key={i} className="bg-white rounded-2xl border-2 border-brand-green shadow-sm overflow-hidden flex flex-col group animate-in zoom-in-95 duration-200">
+                                  {/* Local */}
+                                  <div className="px-3 py-2 bg-emerald-50 border-b border-emerald-100 flex items-center gap-2">
+                                     <MapPin className="w-3 h-3 text-emerald-600" />
+                                     <input 
+                                       type="text" 
+                                       value={ev.local}
+                                       onChange={(e) => updatePhotoDetail(i, 'local', e.target.value)}
+                                       placeholder="Identifique o local (ex: Piso)"
+                                       className="bg-transparent border-none text-[10px] font-bold text-emerald-900 outline-none w-full placeholder:text-emerald-300"
+                                     />
+                                     <button onClick={() => removePhoto(i)} className="p-1 text-rose-400 hover:text-rose-600">
+                                        <Trash2 className="w-3.5 h-3.5" />
+                                     </button>
+                                  </div>
+                                  {/* Imagem */}
+                                  <div className="aspect-video relative">
+                                     <img src={ev.url} alt="Evidência Reparo" className="w-full h-full object-cover" />
+                                  </div>
+                                  {/* Comentário */}
+                                  <div className="p-2 border-t border-slate-100">
+                                     <textarea 
+                                       value={ev.comentario}
+                                       onChange={(e) => updatePhotoDetail(i, 'comentario', e.target.value)}
+                                       placeholder="Comente detalhes do reparo..."
+                                       className="w-full bg-slate-50 border-none rounded-xl py-2 px-3 text-[10px] font-medium text-slate-600 outline-none h-16 resize-none placeholder:text-slate-300"
+                                     />
+                                  </div>
                                </div>
                              ))}
-                             <label className="w-24 h-24 bg-brand-green/5 border-2 border-dashed border-brand-green/20 rounded-2xl flex flex-col items-center justify-center cursor-pointer hover:bg-brand-green/10 group/cam transition-all">
-                                <Camera className="w-6 h-6 text-brand-green/40 group-hover/cam:scale-110 transition-transform" />
-                                <span className="text-[8px] font-black text-brand-green/60 uppercase tracking-widest mt-1">Câmera</span>
+
+                             <label className="aspect-video bg-emerald-50 border-2 border-dashed border-emerald-200 rounded-2xl flex flex-col items-center justify-center cursor-pointer hover:bg-emerald-100 group/cam transition-all">
+                                <div className="w-10 h-10 bg-white rounded-full flex items-center justify-center shadow-sm mb-2 group-hover/cam:scale-110 transition-transform">
+                                   <Camera className="w-5 h-5 text-emerald-600" />
+                                </div>
+                                <span className="text-[10px] font-bold text-emerald-700 uppercase tracking-widest">Adicionar Foto</span>
                                 <input type="file" accept="image/*" capture="environment" className="hidden" onChange={handleAddPhoto} />
                              </label>
                           </div>
@@ -381,7 +477,7 @@ function ResolutionCard({ item, refetch }: { item: any, refetch: () => void }) {
                        <button 
                         onClick={handleResolve}
                         disabled={isSubmitting}
-                        className="w-full bg-brand-green text-white py-4 rounded-2xl font-black text-xs uppercase tracking-widest hover:bg-emerald-700 transition-all shadow-xl flex items-center justify-center gap-3 disabled:opacity-50"
+                        className="w-full bg-brand-green text-white py-4 rounded-2xl font-bold text-xs uppercase tracking-widest hover:bg-emerald-700 transition-all shadow-xl flex items-center justify-center gap-3 disabled:opacity-50"
                        >
                           {isSubmitting ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />}
                           Salvar Resolução
@@ -392,21 +488,41 @@ function ResolutionCard({ item, refetch }: { item: any, refetch: () => void }) {
              ) : (
                <div className="space-y-6 animate-in slide-in-from-right-4 duration-500">
                   <div className="space-y-2">
-                     <p className="text-[10px] font-black text-emerald-500 uppercase tracking-widest italic">Solução Técnica Executada</p>
+                     <p className="text-[10px] font-bold text-emerald-500 uppercase tracking-widest italic">Solução Técnica Executada</p>
                      <div className="p-5 bg-emerald-50/50 rounded-2xl border border-emerald-100/50 text-sm font-bold text-slate-700 leading-relaxed italic">
                         "{item.descricao_solucao}"
                      </div>
                   </div>
 
-                  <div className="space-y-3">
-                     <p className="text-[10px] font-black text-emerald-500 uppercase tracking-widest">Fotos de Conclusão (Depois)</p>
-                     <div className="flex flex-wrap gap-3">
-                        {item.fotos_depois?.map((url: string, i: number) => (
-                           <div key={i} className="group relative w-24 h-24 rounded-2xl overflow-hidden border border-emerald-200 shadow-sm transition-all hover:scale-110 z-10">
-                              <img src={url} alt="Depois" className="w-full h-full object-cover" />
-                              <div className="absolute inset-0 bg-emerald-500/10 opacity-0 group-hover:opacity-100 transition-opacity" />
-                           </div>
-                        ))}
+                  <div className="space-y-4">
+                     <p className="text-[10px] font-bold text-emerald-500 uppercase tracking-widest italic">Evidências de Conclusão (Depois)</p>
+                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        {item.fotos_depois?.map((ev: any, i: number) => {
+                           const isStructured = typeof ev === 'object' && ev !== null;
+                           const url = isStructured ? ev.url : ev;
+                           const local = isStructured ? ev.local : 'Registro de Reparo';
+                           const comentario = isStructured ? ev.comentario : '';
+
+                           return (
+                             <div key={i} className="bg-emerald-50/30 rounded-2xl border border-emerald-100 overflow-hidden flex flex-col group transition-all hover:shadow-md">
+                                <div className="px-3 py-1.5 bg-white/50 border-b border-emerald-100 flex items-center gap-2">
+                                   <CheckCircle2 className="w-2.5 h-2.5 text-emerald-500" />
+                                   <span className="text-[10px] font-bold text-emerald-800 truncate">{local}</span>
+                                </div>
+                                <div className="aspect-video relative cursor-pointer" onClick={() => setPreviewPhoto(url)}>
+                                   <img src={url} alt="Depois" className="w-full h-full object-cover" />
+                                   <div className="absolute inset-0 bg-emerald-500/0 group-hover:bg-emerald-500/5 transition-colors flex items-center justify-center">
+                                      <Eye className="w-5 h-5 text-white opacity-0 group-hover:opacity-100 transition-opacity" />
+                                   </div>
+                                </div>
+                                {comentario && (
+                                  <div className="p-2.5 bg-white text-[10px] font-medium text-slate-500 italic leading-snug border-t border-emerald-50">
+                                     "{comentario}"
+                                  </div>
+                                )}
+                             </div>
+                           );
+                        })}
                      </div>
                   </div>
                </div>

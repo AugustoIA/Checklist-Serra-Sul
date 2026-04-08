@@ -156,6 +156,55 @@ export async function fetchChecklistsByLocal(localizacao: string) {
   return data;
 }
 
+// Nova função: busca TODOS os checklists de TODAS as OS em andamento
+export async function fetchAllActiveOSWithChecklists() {
+  const supabase = createSupabaseServerClient();
+
+  // 1. Buscar todas as OS em andamento
+  const { data: osData, error: osError } = await supabase
+    .from('ordens_servico')
+    .select('id, numero_os, status, complemento, checklist_vinculado, empresa, prazo_estimado, valor')
+    .neq('status', 'finalizada')
+    .eq('is_sandbox', false)
+    .order('created_at', { ascending: false });
+
+  if (osError || !osData) return [];
+
+  // 2. Para cada OS, buscar checklists vinculados (por complemento)
+  const result = await Promise.all(osData.map(async (os) => {
+    const locations = Array.isArray(os.complemento) ? os.complemento : [os.complemento].filter(Boolean);
+    
+    let checklists: any[] = [];
+    if (locations.length > 0) {
+      const { data: cls } = await supabase
+        .from('checklists')
+        .select('id, num_checklist, complemento, modelo, created_at, itens_json')
+        .in('complemento', locations)
+        .order('created_at', { ascending: false });
+      checklists = cls || [];
+    }
+
+    // Também incluir checklists vinculados manualmente por ID
+    if (os.checklist_vinculado) {
+      const ids = os.checklist_vinculado.split(',').map((s: string) => s.trim()).filter(Boolean);
+      if (ids.length > 0) {
+        const { data: manualCls } = await supabase
+          .from('checklists')
+          .select('id, num_checklist, complemento, modelo, created_at, itens_json')
+          .in('id', ids);
+        // Merge sem duplicados
+        const existingIds = new Set(checklists.map((c: any) => c.id));
+        (manualCls || []).forEach((c: any) => { if (!existingIds.has(c.id)) checklists.push(c); });
+      }
+    }
+
+    return { ...os, checklists };
+  }));
+
+  return result;
+}
+
+
 export async function fetchPendingChecklists() {
   const supabase = createSupabaseServerClient();
   
