@@ -200,7 +200,7 @@ export const SchoolInspectionForm = () => {
         </div>
       )}
 
-      <form onSubmit={handleSubmit(onSubmit)} className="space-y-4 max-w-4xl mx-auto pb-40">
+      <form onSubmit={handleSubmit(onSubmit)} className="space-y-4 max-w-4xl mx-auto pb-60 md:pb-40">
 
         {/* ── CABEÇALHO ── */}
         <div className="card space-y-4">
@@ -443,7 +443,7 @@ export const SchoolInspectionForm = () => {
         })}
 
         {/* ── FOOTER DE SUBMISSÃO ── */}
-        <div className="fixed bottom-0 left-0 right-0 z-50 px-4 pb-safe">
+        <div className="fixed bottom-[84px] md:bottom-0 left-0 right-0 z-50 px-4 pb-safe">
           <div className="max-w-4xl mx-auto bg-white border border-gray-200 shadow-2xl shadow-black/10 rounded-t-2xl p-4 flex items-center justify-between gap-4">
             <div className="flex items-center gap-3">
               <div className={`p-3 rounded-xl ${evidencesSent ? 'bg-[#007E7A]/10' : 'bg-[#007E7A]/10'}`}>
