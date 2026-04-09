@@ -12,6 +12,11 @@ export const metadata: Metadata = {
   description: 'Sistema oficial de inspeção e gestão de obras Serra Sul - Padrão Vale S.A.',
   viewport: 'width=device-width, initial-scale=1, maximum-scale=1, user-scalable=0, viewport-fit=cover',
   themeColor: '#007A66',
+  manifest: '/manifest.json',
+  icons: {
+    icon: '/favicon.ico',
+    apple: '/apple-touch-icon.png',
+  },
   appleWebApp: {
     capable: true,
     statusBarStyle: 'black-translucent',

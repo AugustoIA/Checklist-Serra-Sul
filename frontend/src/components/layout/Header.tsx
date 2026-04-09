@@ -79,8 +79,10 @@ export const Header = ({ onMenuClick }: HeaderProps) => {
 
         {/* Mobile Brand Placeholder (System Style) */}
         <div className="md:hidden flex flex-col">
-           <span className="text-sm font-bold text-black leading-none tracking-tight">SERRA SUL</span>
-           <span className="text-[10px] font-bold text-[#007AFF] uppercase tracking-widest mt-1">Engineering</span>
+           <span className="text-sm font-bold text-black leading-none tracking-tight">
+             SERRA <span className="text-[#ECB11F]">SUL</span>
+           </span>
+           <span className="text-[10px] font-bold text-[#007E7A] uppercase tracking-widest mt-1">Engenharia</span>
         </div>
       </div>
 
@@ -103,6 +105,9 @@ export const Header = ({ onMenuClick }: HeaderProps) => {
         <div className="h-4 w-[1px] bg-gray-200 hidden sm:block" />
 
         <div className="flex items-center gap-4">
+          {/* Portal Target for Page Actions */}
+          <div id="header-actions" className="flex items-center gap-2" />
+          
           <NotificationBell />
           
           <div className="flex items-center gap-3 pl-4 border-l border-gray-100 cursor-pointer group">

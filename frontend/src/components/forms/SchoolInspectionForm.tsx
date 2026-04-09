@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState, useEffect, useRef } from 'react';
+import { createPortal } from 'react-dom';
 import { useFieldArray, useForm } from 'react-hook-form';
 import {
   Plus, Trash2, Camera, ImageIcon, Save, ChevronLeft, School,
@@ -47,7 +48,13 @@ export const SchoolInspectionForm = () => {
   const cameraRefs = useRef<(HTMLInputElement | null)[]>([]);
   const galleryRefs = useRef<(HTMLInputElement | null)[]>([]);
 
-  const { register, control, handleSubmit, setValue, watch, formState: { errors } } = useForm({
+  const [mounted, setMounted] = useState(false);
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
+
+  const { register, control, handleSubmit, setValue, watch, formState: { errors, isDirty } } = useForm({
     defaultValues: {
       num_inspeccao: '',
       escola_nome: '',
@@ -200,7 +207,7 @@ export const SchoolInspectionForm = () => {
         </div>
       )}
 
-      <form onSubmit={handleSubmit(onSubmit)} className="space-y-4 max-w-4xl mx-auto pb-60 md:pb-40">
+      <form onSubmit={handleSubmit(onSubmit)} className="space-y-4 max-w-4xl mx-auto pb-20">
 
         {/* ── CABEÇALHO ── */}
         <div className="card space-y-4">
@@ -210,8 +217,12 @@ export const SchoolInspectionForm = () => {
                 <ChevronLeft className="w-5 h-5 text-gray-500" />
               </Link>
               <div>
-                <h1 className="text-[17px] font-bold text-gray-900 leading-tight">Nova Inspeção Escolar</h1>
-                <p className="text-[12px] text-[#8E8E93] font-medium">Serra Sul Engenharia SST</p>
+                <h1 className="text-[17px] font-bold text-gray-900 leading-tight">
+                  Nova Inspeção <span className="text-[#ECB11F]">Escolar</span>
+                </h1>
+                <p className="text-[12px] text-[#8E8E93] font-medium uppercase tracking-tight">
+                  SERRA <span className="text-[#ECB11F]">SUL</span> ENGENHARIA SST
+                </p>
               </div>
             </div>
             <div className="flex items-center gap-2 bg-[#F2F2F7] px-3 py-2 rounded-xl">
@@ -442,56 +453,45 @@ export const SchoolInspectionForm = () => {
           );
         })}
 
-        {/* ── FOOTER DE SUBMISSÃO ── */}
-        <div className="fixed bottom-[84px] md:bottom-0 left-0 right-0 z-50 px-4 pb-safe">
-          <div className="max-w-4xl mx-auto bg-white border border-gray-200 shadow-2xl shadow-black/10 rounded-t-2xl p-4 flex items-center justify-between gap-4">
-            <div className="flex items-center gap-3">
-              <div className={`p-3 rounded-xl ${evidencesSent ? 'bg-[#007E7A]/10' : 'bg-[#007E7A]/10'}`}>
-                <Save className={`w-4 h-4 ${evidencesSent ? 'text-[#007E7A]' : 'text-[#007E7A]'}`} />
-              </div>
-              <div>
-                <p className="text-[13px] font-bold text-gray-900 leading-none">
-                  {isSubmitting ? 'Enviando evidências...' : evidencesSent ? 'Inspeção Enviada ✓' : 'Finalizar Inspeção'}
-                </p>
-                <p className="text-[11px] text-[#8E8E93] mt-0.5">
-                  {fields.length} local(is) · {totalPhotos} foto(s) · {naoConformes} não conforme(s)
-                </p>
-              </div>
-            </div>
+        {/* ── HEADER ACTIONS PORTAL (ENGINEERING CLEAN) ── */}
+        {mounted && createPortal(
+          <div className="flex items-center gap-3">
+            {/* Botão PDF: Discreto e Funcional */}
+            <button
+              type="button"
+              onClick={() => {
+                const formValues = watch();
+                generateSchoolInspectionPDF(formValues);
+                toast.success('Relatório Gerado');
+              }}
+              className="flex items-center justify-center w-9 h-9 bg-gray-50 hover:bg-gray-100 text-gray-500 rounded-lg border border-gray-200 transition-all active:scale-95"
+              title="Gerar PDF"
+            >
+              <Printer className="w-4 h-4" />
+            </button>
 
-            <div className="flex items-center gap-2">
-              {/* Botão PDF — aparece após envio bem-sucedido */}
-              {evidencesSent && (
-                <button
-                  type="button"
-                  onClick={() => {
-                    const formValues = (window as any).__lastSchoolInspectionData;
-                    generateSchoolInspectionPDF(formValues || {});
-                    toast.success('PDF gerado!');
-                  }}
-                  className="flex items-center gap-2 px-4 py-2.5 bg-[#ECB11F] hover:bg-[#d49d0e] text-white text-[13px] font-bold rounded-xl transition-all active:scale-95 shadow-sm"
-                >
-                  <Printer className="w-4 h-4" />
-                  Baixar PDF
-                </button>
+            {/* Ação Principal: Salvar */}
+            <button
+              type="submit"
+              disabled={isSubmitting || evidencesSent}
+              className={`
+                flex items-center gap-2 px-4 py-2 rounded-lg font-bold text-[13px] tracking-tight transition-all
+                ${(isSubmitting || evidencesSent)
+                  ? 'bg-gray-100 text-gray-400 cursor-not-allowed'
+                  : 'bg-[#007E7A] text-white hover:bg-[#006662] shadow-sm hover:shadow-md active:scale-95'}
+              `}
+            >
+              {isSubmitting ? (
+                <><Loader2 className="w-3.5 h-3.5 animate-spin" /> Salvando</>
+              ) : evidencesSent ? (
+                <><CheckCircle2 className="w-3.5 h-3.5" /> Salvo</>
+              ) : (
+                <><Save className="w-3.5 h-3.5" /> Finalizar</>
               )}
-
-              <button
-                type="submit"
-                disabled={isSubmitting || evidencesSent}
-                className={`btn-primary text-[13px] px-5 min-w-[140px] ${(isSubmitting || evidencesSent) ? 'opacity-60 cursor-not-allowed' : ''}`}
-              >
-                {isSubmitting ? (
-                  <><Loader2 className="w-4 h-4 animate-spin" /> Enviando...</>
-                ) : evidencesSent ? (
-                  <><Eye className="w-4 h-4" /> Enviado</>
-                ) : (
-                  <><Upload className="w-4 h-4" /> Enviar Evidências</>
-                )}
-              </button>
-            </div>
-          </div>
-        </div>
+            </button>
+          </div>,
+          document.getElementById('header-actions') || document.body
+        )}
       </form>
     </>
   );

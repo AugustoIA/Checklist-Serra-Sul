@@ -2,7 +2,7 @@ import withPWAInit from '@ducanh2912/next-pwa';
 
 const withPWA = withPWAInit({
   dest: 'public',
-  disable: true, // Desativado temporariamente para unificar o build de exportação
+  disable: false, // Habilitado para o deploy de produção 🚀
   register: true,
   skipWaiting: true,
 });

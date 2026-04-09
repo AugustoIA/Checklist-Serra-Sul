@@ -86,10 +86,10 @@ export const Sidebar = ({ isCollapsed, onToggle, isOpen }: SidebarProps) => {
         {!isCollapsed && (
           <div className="flex flex-col">
             <h1 className="text-[15px] font-bold text-black tracking-tight leading-none">
-              Serra<span className="text-[#007AFF]">Sul</span>
+              Serra <span className="text-[#ECB11F]">Sul</span>
             </h1>
             <span className="text-[9px] font-medium text-[#8E8E93] uppercase tracking-widest mt-1.5">
-              Engineering Hub
+              Engenharia Hub
             </span>
           </div>
         )}
