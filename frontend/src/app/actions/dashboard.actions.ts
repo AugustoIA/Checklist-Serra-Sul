@@ -38,7 +38,7 @@ export async function fetchDashboardStats(filters?: { year?: number; month?: num
     }
 
     // 1. Estatísticas de OS
-    const { data: osData, error: osError } = await osQuery.select('status, valor, created_at, tipo_escopo');
+    const { data: osData, error: osError } = await osQuery.select('status, valor, created_at, tipo_escopo, data_abertura, prazo_estimado, data_conclusao, complemento, numero_os:num_os');
     if (osError) throw osError;
 
     const totalOS = osData.length;
@@ -124,7 +124,8 @@ export async function fetchDashboardStats(filters?: { year?: number; month?: num
         avgProgressFisico: calculateAvgProgress(osData),
         sectorStats: calculateSectorStats(osData),
         pipelineStats: calculatePipeline(checklistsAll, osData),
-        criticalAlerts: calculateCriticalAlerts(osData)
+        criticalAlerts: calculateCriticalAlerts(osData),
+        performanceData: calculateExecutionPerformance(osData)
       } 
     };
   } catch (error: any) {
@@ -339,4 +340,44 @@ function calculateFinancialComparison(osData: any[]) {
   });
   
   return results;
+}
+
+function calculateExecutionPerformance(osData: any[]) {
+  // Apenas OS finalizadas entram no cálculo de performance histórica
+  const finalizedOS = osData.filter(os => 
+    os.status?.toLowerCase() === 'finalizada' && 
+    os.data_abertura && 
+    os.data_conclusao
+  );
+
+  const performanceList = finalizedOS.map(os => {
+    const start = new Date(os.data_abertura);
+    const end = new Date(os.data_conclusao);
+    const diffTime = Math.abs(end.getTime() - start.getTime());
+    const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+    
+    let isWithinDeadline = true;
+    if (os.prazo_estimado) {
+      const deadline = new Date(os.prazo_estimado);
+      isWithinDeadline = end <= deadline;
+    }
+
+    return {
+      id: os.id,
+      numero_os: os.numero_os,
+      imovel: os.complemento || 'N/A',
+      dias: diffDays,
+      status: isWithinDeadline ? 'No Prazo' : 'Em Atraso',
+      isWithinDeadline
+    };
+  });
+
+  // Calcular média global
+  const totalDays = performanceList.reduce((acc, curr) => acc + curr.dias, 0);
+  const avgDays = performanceList.length > 0 ? Math.round(totalDays / performanceList.length) : 0;
+
+  return {
+    avgDays,
+    items: performanceList.sort((a, b) => b.dias - a.dias).slice(0, 10) // Top 10 mais demoradas
+  };
 }

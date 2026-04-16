@@ -6,7 +6,7 @@ import { useFieldArray, useForm } from 'react-hook-form';
 import {
   Plus, Trash2, Camera, ImageIcon, Save, ChevronLeft, School,
   Calendar, Hash, Info, Loader2, X, FileText, MapPin,
-  CheckCircle2, XCircle, AlertTriangle, Upload, Eye, Printer
+  CheckCircle2, XCircle, AlertTriangle, Upload, Eye, Printer, Users
 } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
@@ -14,7 +14,9 @@ import { useCreateSchoolInspection } from '@/hooks/useSchools';
 import { generateNextSchoolInspectionNumber } from '@/app/actions/school.actions';
 import { toast } from 'sonner';
 import { uploadImage } from '@/app/actions/storage.actions';
-import { generateSchoolInspectionPDF } from '@/lib/utils/pdf.utils';
+import { generateSchoolInspectionPDF } from '@/lib/utils/school-pdf';
+import { useAuth } from '@/hooks/useAuth';
+import { SignaturePad } from '@/components/ui/SignaturePad';
 
 const BLOCOS = ['Infantil', 'Fundamental 01', 'Fundamental 02', 'Ensino Médio', 'Área Administrativa', 'Área Externa', 'Banheiros', 'Cozinha/Refeitório', 'Quadra Esportiva', 'Biblioteca'];
 
@@ -39,6 +41,7 @@ interface InspectionItem {
 
 export const SchoolInspectionForm = () => {
   const router = useRouter();
+  const { user } = useAuth();
   const createMutation = useCreateSchoolInspection();
   const [nextNumber, setNextNumber] = useState('...');
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -60,6 +63,10 @@ export const SchoolInspectionForm = () => {
       escola_nome: '',
       sap_id: '',
       data_inspecao: new Date().toISOString().split('T')[0],
+      tipo_inspecao: 'Rotina',
+      rep_nome: '',
+      signature_fiscal: '',
+      signature_rep: '',
       items: [
         {
           bloco: 'Fundamental 01',
@@ -142,9 +149,11 @@ export const SchoolInspectionForm = () => {
       const { items, ...header } = data;
       const processedItems = [...items];
 
-      // Upload de todas as fotos
+      // Upload de todas as fotos e limpeza de campos do banco
       for (let i = 0; i < processedItems.length; i++) {
         const item = processedItems[i];
+        
+        // Upload de evidências
         if (item.fotos_antes?.length > 0) {
           const uploadedEvidences: ISchoolEvidence[] = [];
           for (const ev of item.fotos_antes) {
@@ -153,8 +162,7 @@ export const SchoolInspectionForm = () => {
               if (res.success && res.url) {
                 uploadedEvidences.push({ ...ev, url: res.url });
               } else {
-                toast.error(`Erro no upload da foto no Ambiente ${i + 1}`);
-                uploadedEvidences.push(ev);
+                throw new Error(`Falha no upload (Ambiente ${i + 1}): ${res.error || 'Erro desconhecido'}`);
               }
             } else {
               uploadedEvidences.push(ev);
@@ -162,10 +170,49 @@ export const SchoolInspectionForm = () => {
           }
           processedItems[i].fotos_antes = uploadedEvidences;
         }
+
+        // REMOVER campos que não existem na tabela school_inspection_items
+        delete (processedItems[i] as any).status;
       }
 
       setEvidencesSent(true);
-      const result = await createMutation.mutateAsync({ header, items: processedItems });
+      
+      // Upload das assinaturas
+      let signatureFiscalUrl = data.signature_fiscal;
+      let signatureRepUrl = data.signature_rep;
+
+      if (data.signature_fiscal?.startsWith('data:image')) {
+        const res = await uploadImage(data.signature_fiscal, 'checklists', `escolas/assinaturas/${header.num_inspeccao || 'temp'}_fiscal`);
+        if (res.success) {
+          signatureFiscalUrl = res.url;
+        } else {
+          throw new Error('Falha no upload da assinatura do fiscal: ' + res.error);
+        }
+      }
+      if (data.signature_rep?.startsWith('data:image')) {
+        const res = await uploadImage(data.signature_rep, 'checklists', `escolas/assinaturas/${header.num_inspeccao || 'temp'}_rep`);
+        if (res.success) {
+          signatureRepUrl = res.url;
+        } else {
+          throw new Error('Falha no upload da assinatura do representante: ' + res.error);
+        }
+      }
+
+      const finalHeader = {
+        num_inspeccao: header.num_inspeccao || nextNumber,
+        escola_nome: header.escola_nome,
+        sap_id: header.sap_id || null,
+        data_inspecao: header.data_inspecao,
+        tipo_inspecao: header.tipo_inspecao,
+        rep_nome: header.rep_nome,
+        fiscal_id: user?.id || '00000000-0000-0000-0000-000000000000',
+        fiscal_nome: user?.name || 'Fiscal SST',
+        signature_fiscal: signatureFiscalUrl,
+        signature_rep: signatureRepUrl,
+        status: 'pendente'
+      };
+
+      const result = await createMutation.mutateAsync({ header: finalHeader, items: processedItems });
 
       if (result.success) {
         // Salvar dados completos para o botão PDF poder acessar
@@ -184,8 +231,8 @@ export const SchoolInspectionForm = () => {
         setEvidencesSent(false);
       }
     } catch (err: any) {
-      console.error(err);
-      toast.error('Erro ao processar o formulário.');
+      console.error('Erro no formulário:', err);
+      toast.error('Erro ao processar: ' + (err.message || 'Falha desconhecida'));
       setEvidencesSent(false);
     } finally {
       setIsSubmitting(false);
@@ -210,24 +257,24 @@ export const SchoolInspectionForm = () => {
       <form onSubmit={handleSubmit(onSubmit)} className="space-y-4 max-w-4xl mx-auto pb-20">
 
         {/* ── CABEÇALHO ── */}
-        <div className="card space-y-4">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-3">
-              <Link href="/escolas" className="p-2 hover:bg-gray-100 rounded-xl transition-colors">
-                <ChevronLeft className="w-5 h-5 text-gray-500" />
+        <div className="bg-white border border-slate-200 rounded-sm p-4 shadow-sm space-y-4">
+          <div className="flex items-center justify-between pb-3 border-b border-slate-100">
+            <div className="flex items-center gap-4">
+              <Link href="/escolas" className="p-1.5 hover:bg-slate-50 rounded-sm border border-slate-100 transition-colors">
+                <ChevronLeft className="w-4 h-4 text-slate-400" />
               </Link>
               <div>
-                <h1 className="text-[17px] font-bold text-gray-900 leading-tight">
-                  Nova Inspeção <span className="text-[#ECB11F]">Escolar</span>
+                <h1 className="text-sm font-black text-slate-800 uppercase tracking-widest leading-none">
+                  Nova Inspeção <span className="text-brand-gold">Escolar</span>
                 </h1>
-                <p className="text-[12px] text-[#8E8E93] font-medium uppercase tracking-tight">
-                  SERRA <span className="text-[#ECB11F]">SUL</span> ENGENHARIA SST
+                <p className="text-[9px] text-slate-400 font-black uppercase tracking-[0.2em] mt-1">
+                  SERRA <span className="text-brand-gold">SUL</span> · DASHBOARD TÉCNICO
                 </p>
               </div>
             </div>
-            <div className="flex items-center gap-2 bg-[#F2F2F7] px-3 py-2 rounded-xl">
-              <Hash className="w-3.5 h-3.5 text-[#10B981]" />
-              <span className="text-[12px] font-bold text-gray-900">{nextNumber}</span>
+            <div className="flex items-center gap-2 bg-slate-50 px-3 py-1.5 border border-slate-100 rounded-sm">
+              <Hash className="w-3.5 h-3.5 text-brand-green" />
+              <span className="text-[11px] font-black text-slate-800">{nextNumber}</span>
             </div>
           </div>
 
@@ -250,28 +297,36 @@ export const SchoolInspectionForm = () => {
               <label className="label"><Calendar className="w-3 h-3 inline mr-1" /> Data da Inspeção *</label>
               <input type="date" {...register('data_inspecao', { required: true })} className="input" />
             </div>
+            <div>
+              <label className="label"><Info className="w-3 h-3 inline mr-1" /> Tipo de Inspeção *</label>
+              <select {...register('tipo_inspecao', { required: true })} className="input">
+                <option value="Rotina">Rotina</option>
+                <option value="Técnica">Técnica</option>
+                <option value="Urgente">Urgente</option>
+              </select>
+            </div>
           </div>
 
           {/* Resumo */}
-          <div className="grid grid-cols-3 gap-3 pt-2 border-t border-gray-100">
-            <div className="bg-[#F2F2F7] rounded-xl p-3 text-center">
-              <p className="text-[11px] text-[#8E8E93] font-medium">Ambientes</p>
-              <p className="text-[20px] font-bold text-gray-900">{fields.length}</p>
+          <div className="grid grid-cols-3 gap-2">
+            <div className="bg-slate-50/50 border border-slate-100 rounded-sm p-3 text-center">
+              <p className="text-[9px] text-slate-400 font-black uppercase tracking-widest mb-1">Ambientes</p>
+              <p className="text-lg font-black text-slate-800 leading-none">{fields.length}</p>
             </div>
-            <div className="bg-red-50 rounded-xl p-3 text-center">
-              <p className="text-[11px] text-red-500 font-medium">Não Conformes</p>
-              <p className="text-[20px] font-bold text-red-600">{naoConformes}</p>
+            <div className="bg-rose-50/50 border border-rose-100 rounded-sm p-3 text-center">
+              <p className="text-[9px] text-rose-400 font-black uppercase tracking-widest mb-1">Anomalias</p>
+              <p className="text-lg font-black text-rose-600 leading-none">{naoConformes}</p>
             </div>
-            <div className="bg-emerald-50 rounded-xl p-3 text-center">
-              <p className="text-[11px] text-emerald-600 font-medium">Fotos</p>
-              <p className="text-[20px] font-bold text-emerald-700">{totalPhotos}</p>
+            <div className="bg-emerald-50/50 border border-emerald-100 rounded-sm p-3 text-center">
+              <p className="text-[9px] text-emerald-400 font-black uppercase tracking-widest mb-1">Evidências</p>
+              <p className="text-lg font-black text-emerald-700 leading-none">{totalPhotos}</p>
             </div>
           </div>
         </div>
 
         {/* ── AMBIENTES ── */}
-        <div className="flex items-center justify-between">
-          <h2 className="text-[14px] font-bold text-gray-900">Locais Inspecionados</h2>
+        <div className="flex items-center justify-between mt-8">
+          <h2 className="text-[11px] font-black text-slate-500 uppercase tracking-[0.2em]">Locais Inspecionados</h2>
           <button
             type="button"
             onClick={() => append({
@@ -279,9 +334,9 @@ export const SchoolInspectionForm = () => {
               status: 'nao_conforme', data_limite: new Date(Date.now() + 7 * 86400000).toISOString().split('T')[0],
               fotos_antes: []
             })}
-            className="btn-primary text-[12px] px-3 py-2"
+            className="flex items-center gap-2 bg-brand-navy text-white px-3 py-1.5 rounded-sm font-black text-[9px] uppercase tracking-widest hover:bg-slate-900 transition-all shadow-sm"
           >
-            <Plus className="w-4 h-4" /> Adicionar Local
+            <Plus className="w-3.5 h-3.5" /> Adicionar Ambiente
           </button>
         </div>
 
@@ -292,26 +347,27 @@ export const SchoolInspectionForm = () => {
           const photos = itemsWatch[index]?.fotos_antes || [];
 
           return (
-            <div key={field.id} className="card space-y-4">
+            <div key={field.id} className="bg-white border border-slate-200 rounded-sm p-0 overflow-hidden shadow-sm space-y-0">
               {/* Header do item */}
-              <div className="flex items-center justify-between pb-3 border-b border-gray-100">
+              <div className="flex items-center justify-between px-4 py-3 bg-slate-50/50 border-b border-slate-100">
                 <div className="flex items-center gap-3">
-                  <div className="w-7 h-7 bg-[#10B981] text-white rounded-xl flex items-center justify-center text-[12px] font-bold shrink-0">
+                  <div className="w-6 h-6 bg-brand-navy text-white rounded-sm flex items-center justify-center text-[10px] font-bold shrink-0">
                     {index + 1}
                   </div>
-                  <span className="text-[14px] font-bold text-gray-900">Ambiente {index + 1}</span>
+                  <span className="text-[11px] font-black text-slate-800 uppercase tracking-widest">Ambiente {index + 1}</span>
                 </div>
                 <div className="flex items-center gap-2">
-                  <span className={`badge text-[11px] ${statusOpt.color}`}>
-                    <StatusIcon className="w-3 h-3" /> {statusOpt.label}
+                  <span className={`px-2 py-0.5 rounded-sm text-[9px] font-bold uppercase tracking-wider border ${statusOpt.color}`}>
+                    <StatusIcon className="w-3 h-3 border-none" /> {statusOpt.label}
                   </span>
                   {fields.length > 1 && (
-                    <button type="button" onClick={() => remove(index)} className="btn-danger p-1.5">
+                    <button type="button" onClick={() => remove(index)} className="p-1.5 text-slate-300 hover:text-rose-500 transition-colors">
                       <Trash2 className="w-4 h-4" />
                     </button>
                   )}
                 </div>
               </div>
+              <div className="p-4 space-y-4">
 
               {/* Campos do ambiente */}
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3">
@@ -337,8 +393,8 @@ export const SchoolInspectionForm = () => {
 
               {/* Status de conformidade */}
               <div>
-                <label className="label">Status de Conformidade *</label>
-                <div className="flex gap-2 flex-wrap">
+                <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-2 block">Status de Conformidade *</label>
+                <div className="flex gap-1 flex-wrap">
                   {STATUS_OPTIONS.map(opt => {
                     const Ico = opt.icon;
                     const isSelected = itemStatus === opt.value;
@@ -347,7 +403,7 @@ export const SchoolInspectionForm = () => {
                         key={opt.value}
                         type="button"
                         onClick={() => setValue(`items.${index}.status`, opt.value as ItemStatus)}
-                        className={`flex items-center gap-2 px-3 py-2 rounded-xl border text-[12px] font-semibold transition-all ${isSelected ? opt.color + ' shadow-sm' : 'bg-white border-gray-200 text-gray-500 hover:bg-gray-50'}`}
+                        className={`flex items-center gap-2 px-3 py-2 rounded-sm border text-[10px] font-black uppercase tracking-wider transition-all ${isSelected ? opt.color + ' shadow-sm border-current' : 'bg-white border-slate-200 text-slate-400 hover:bg-slate-50'}`}
                       >
                         <Ico className="w-3.5 h-3.5" />
                         {opt.label}
@@ -372,24 +428,23 @@ export const SchoolInspectionForm = () => {
               <div className="space-y-4 pt-4 border-t border-gray-100">
                 <div className="flex items-center justify-between">
                   <div>
-                    <label className="text-[13px] font-bold text-gray-900 flex items-center gap-2">
-                       <Camera className="w-4 h-4 text-brand-green" /> 
-                       Evidências do Ambiente
+                    <label className="text-[11px] font-black text-slate-800 uppercase tracking-widest flex items-center gap-2">
+                       <Camera className="w-3.5 h-3.5 text-brand-green" /> 
+                       Evidências Fotográficas
                     </label>
-                    <p className="text-[10px] text-gray-400 font-medium">Capture fotos e identifique o local exato com comentários.</p>
                   </div>
                   <div className="flex items-center gap-2">
-                    <label className="flex items-center gap-1.5 px-3 py-1.5 bg-emerald-50 text-emerald-600 rounded-lg cursor-pointer hover:bg-emerald-100 transition-colors border border-emerald-100">
+                    <label className="flex items-center gap-1.5 px-3 py-1.5 bg-slate-100/50 text-slate-600 rounded-sm cursor-pointer hover:bg-slate-200/50 transition-colors border border-slate-200 group">
                       <Camera className="w-3.5 h-3.5" />
-                      <span className="text-[10px] font-bold uppercase">Câmera</span>
+                      <span className="text-[9px] font-black uppercase tracking-widest">Câmera</span>
                       <input
                         type="file" accept="image/*" capture="environment" className="hidden"
                         onChange={(e) => e.target.files?.[0] && handlePhotoAdd(index, e.target.files[0])}
                       />
                     </label>
-                    <label className="flex items-center gap-1.5 px-3 py-1.5 bg-blue-50 text-blue-600 rounded-lg cursor-pointer hover:bg-blue-100 transition-colors border border-blue-100">
+                    <label className="flex items-center gap-1.5 px-3 py-1.5 bg-slate-100/50 text-slate-600 rounded-sm cursor-pointer hover:bg-slate-200/50 transition-colors border border-slate-200">
                       <ImageIcon className="w-3.5 h-3.5" />
-                      <span className="text-[10px] font-bold uppercase">Galeria</span>
+                      <span className="text-[9px] font-black uppercase tracking-widest">Galeria</span>
                       <input
                         type="file" accept="image/*" multiple className="hidden"
                         onChange={(e) => Array.from(e.target.files || []).forEach(f => handlePhotoAdd(index, f))}
@@ -398,24 +453,24 @@ export const SchoolInspectionForm = () => {
                   </div>
                 </div>
 
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                   {photos.map((ev: ISchoolEvidence, pIdx: number) => (
-                    <div key={pIdx} className="bg-gray-50 rounded-2xl border border-gray-100 overflow-hidden flex flex-col group animate-in zoom-in-95 duration-200">
+                    <div key={pIdx} className="bg-slate-50/50 rounded-sm border border-slate-100 overflow-hidden flex flex-col group animate-in zoom-in-95 duration-200">
                       {/* Local (Acima) */}
-                      <div className="px-3 py-2 bg-white/50 border-b border-gray-100 flex items-center gap-2">
+                      <div className="px-3 py-2 bg-white border-b border-slate-100 flex items-center gap-2">
                         <MapPin className="w-3 h-3 text-brand-gold" />
                         <input 
                           type="text"
-                          placeholder="Ex: Teto da sala / Parede lateral..."
-                          className="bg-transparent border-none text-[11px] font-bold text-gray-700 outline-none w-full placeholder:text-gray-300"
+                          placeholder="LOCAL DA EVIDÊNCIA..."
+                          className="bg-transparent border-none text-[9px] font-black text-slate-700 outline-none w-full placeholder:text-slate-300 uppercase tracking-widest"
                           {...register(`items.${index}.fotos_antes.${pIdx}.local` as const, { required: true })}
                         />
                         <button 
                           type="button" 
                           onClick={() => removePhoto(index, pIdx)}
-                          className="opacity-0 group-hover:opacity-100 transition-opacity p-1 text-red-400 hover:text-red-600"
+                          className="p-1 text-rose-300 hover:text-rose-500 transition-colors"
                         >
-                          <Trash2 className="w-3.5 h-3.5" />
+                          <Trash2 className="w-3 h-3" />
                         </button>
                       </div>
 
@@ -428,10 +483,10 @@ export const SchoolInspectionForm = () => {
                       </div>
 
                       {/* Comentário (Abaixo) */}
-                      <div className="p-3 bg-white">
+                      <div className="p-2 bg-white">
                         <textarea 
-                          placeholder="Descreva o que está sendo mostrado nesta evidência..."
-                          className="w-full bg-slate-50 border-none rounded-xl py-2 px-3 text-[11px] font-medium text-gray-600 outline-none focus:ring-2 focus:ring-brand-green/10 resize-none h-16 placeholder:text-gray-300"
+                          placeholder="ANÁLISE TÉCNICA DA EVIDÊNCIA..."
+                          className="w-full bg-slate-50 border border-slate-100 rounded-sm py-2 px-3 text-[10px] font-medium text-slate-800 outline-none focus:border-brand-green/30 resize-none h-20 placeholder:text-slate-300 uppercase tracking-tight"
                           {...register(`items.${index}.fotos_antes.${pIdx}.comentario` as const, { required: true })}
                         />
                       </div>
@@ -449,44 +504,100 @@ export const SchoolInspectionForm = () => {
                   </div>
                 )}
               </div>
+              </div>
             </div>
           );
         })}
+        {/* ── ENCERRAMENTO E ASSINATURAS ── */}
+        <div className="bg-white border border-slate-200 rounded-sm p-4 shadow-sm space-y-6">
+          <div className="flex items-center gap-4 pb-3 border-b border-slate-100">
+            <div className="w-8 h-8 bg-brand-navy text-white rounded-sm flex items-center justify-center border border-slate-800">
+              <FileText className="w-4 h-4" />
+            </div>
+            <div>
+              <h2 className="text-[11px] font-black text-slate-800 uppercase tracking-[0.2em] leading-none">Validação Técnica e Formal</h2>
+              <p className="text-[9px] text-slate-400 font-black uppercase tracking-widest mt-1">Carimbo de responsabilidade e encerramento.</p>
+            </div>
+          </div>
 
-        {/* ── HEADER ACTIONS PORTAL (ENGINEERING CLEAN) ── */}
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+            {/* Assinatura do Fiscal */}
+            <div className="space-y-3">
+              <div>
+                <label className="text-[10px] font-black text-slate-800 uppercase tracking-widest flex items-center gap-2 mb-2">
+                   <div className="w-1.5 h-1.5 bg-brand-green rounded-full" />
+                   Inspetor Responsável (SST)
+                </label>
+                <div className="bg-slate-50 border border-slate-100 px-3 py-2 rounded-sm mb-3">
+                  <p className="text-[10px] font-black text-brand-green uppercase tracking-widest">{user?.name || 'Fiscal SST'}</p>
+                </div>
+              </div>
+              <SignaturePad 
+                onSave={(base64) => setValue('signature_fiscal', base64)} 
+                onClear={() => setValue('signature_fiscal', '')}
+              />
+            </div>
+
+            {/* Assinatura do Representante */}
+            <div className="space-y-3">
+              <div>
+                <label className="text-[10px] font-black text-slate-800 uppercase tracking-widest flex items-center gap-2 mb-2">
+                   <div className="w-1.5 h-1.5 bg-brand-gold rounded-full" />
+                   Representante da Unidade *
+                </label>
+                <input 
+                  {...register('rep_nome', { required: true })}
+                  placeholder="DIGITE O NOME DO REPRESENTANTE..."
+                  className="w-full bg-white border border-slate-200 rounded-sm px-3 py-2 text-[10px] font-black text-slate-800 outline-none focus:border-brand-gold/50 placeholder:text-slate-300 uppercase tracking-widest"
+                />
+              </div>
+              <SignaturePad 
+                onSave={(base64) => setValue('signature_rep', base64)} 
+                onClear={() => setValue('signature_rep', '')}
+              />
+            </div>
+          </div>
+        </div>
+
+        {/* ── HEADER ACTIONS PORTAL ── */}
         {mounted && createPortal(
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2 bg-white/80 backdrop-blur-md p-1 border border-slate-200 rounded-sm shadow-xl">
             {/* Botão PDF: Discreto e Funcional */}
             <button
               type="button"
-              onClick={() => {
+              onClick={async () => {
+                toast.loading('Preparando pré-visualização...', { id: 'pdf-pre' });
                 const formValues = watch();
-                generateSchoolInspectionPDF(formValues);
-                toast.success('Relatório Gerado');
+                await generateSchoolInspectionPDF(formValues);
+                toast.success('Relatório gerado!', { id: 'pdf-pre' });
               }}
-              className="flex items-center justify-center w-9 h-9 bg-gray-50 hover:bg-gray-100 text-gray-500 rounded-lg border border-gray-200 transition-all active:scale-95"
-              title="Gerar PDF"
+              className="flex items-center justify-center w-8 h-8 bg-white hover:bg-slate-50 text-slate-500 rounded-sm border border-slate-100 transition-all active:scale-95"
+              title="Pré-visualizar PDF"
             >
               <Printer className="w-4 h-4" />
             </button>
 
             {/* Ação Principal: Salvar */}
             <button
-              type="submit"
+              type="button"
               disabled={isSubmitting || evidencesSent}
+              onClick={() => {
+                // Forçar submissão via React Hook Form já que o portal tira o botão do DOM da form
+                handleSubmit(onSubmit)();
+              }}
               className={`
-                flex items-center gap-2 px-4 py-2 rounded-lg font-bold text-[13px] tracking-tight transition-all
+                flex items-center gap-2 px-4 py-2 rounded-sm font-black text-[10px] uppercase tracking-widest transition-all
                 ${(isSubmitting || evidencesSent)
-                  ? 'bg-gray-100 text-gray-400 cursor-not-allowed'
-                  : 'bg-[#007E7A] text-white hover:bg-[#006662] shadow-sm hover:shadow-md active:scale-95'}
+                  ? 'bg-slate-100 text-slate-400 cursor-not-allowed'
+                  : 'bg-brand-navy text-white hover:bg-black shadow-sm active:scale-95'}
               `}
             >
               {isSubmitting ? (
-                <><Loader2 className="w-3.5 h-3.5 animate-spin" /> Salvando</>
+                <><Loader2 className="w-3.5 h-3.5 animate-spin" /> Processando</>
               ) : evidencesSent ? (
-                <><CheckCircle2 className="w-3.5 h-3.5" /> Salvo</>
+                <><CheckCircle2 className="w-3.5 h-3.5 text-brand-gold" /> Salvo</>
               ) : (
-                <><Save className="w-3.5 h-3.5" /> Finalizar</>
+                <><Save className="w-3.5 h-3.5" /> Finalizar Registro</>
               )}
             </button>
           </div>,

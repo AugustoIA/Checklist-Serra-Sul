@@ -71,7 +71,7 @@ export default function EscolasPage() {
     try {
       const result = await fetchSchoolInspectionById(insId);
       if (result.success) {
-        generateSchoolInspectionPDF(result.data);
+        await generateSchoolInspectionPDF(result.data);
         toast.success('PDF gerado com sucesso!', { id: 'export-pdf' });
       } else {
         toast.error('Erro ao buscar dados: ' + result.error, { id: 'export-pdf' });

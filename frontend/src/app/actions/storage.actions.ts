@@ -15,14 +15,25 @@ export async function uploadImage(
   
   try {
     // 1. Validar se é uma string base64 válida
-    if (!base64Data.includes('base64,')) {
-      throw new Error('Formato de imagem inválido');
+    if (!base64Data || !base64Data.includes('base64,')) {
+      console.error('Upload falhou: Base64 inválido ou vazio');
+      return { success: false, error: 'Formato de imagem inválido ou vazio' };
     }
 
     // 2. Extrair os dados binários do Base64
-    const base64Content = base64Data.split('base64,')[1];
+    const parts = base64Data.split('base64,');
+    if (parts.length < 2) {
+      return { success: false, error: 'Dados da imagem corrompidos' };
+    }
+    const base64Content = parts[1];
     const buffer = Buffer.from(base64Content, 'base64');
     
+    // Validar tamanho (opcional, já que o next.config limita, mas bom para log)
+    const sizeInMb = buffer.length / (1024 * 1024);
+    if (sizeInMb > 10) {
+      console.warn(`Tentativa de upload de imagem grande: ${sizeInMb.toFixed(2)}MB`);
+    }
+
     // 3. Gerar nome de arquivo único
     const fileName = `${path}/${uuidv4()}.jpg`;
 
@@ -36,8 +47,8 @@ export async function uploadImage(
       });
 
     if (error) {
-      console.error('Erro no upload Storage:', error);
-      throw error;
+      console.error(`Erro Storage (${bucket}/${fileName}):`, error);
+      return { success: false, error: `Falha no Storage: ${error.message}` };
     }
 
     // 5. Obter a URL Pública
@@ -47,7 +58,7 @@ export async function uploadImage(
 
     return { success: true, url: publicUrl, path: data.path };
   } catch (error: any) {
-    console.error('Erro ao processar upload:', error);
-    return { success: false, error: error.message };
+    console.error('Erro crítico no uploadImage:', error);
+    return { success: false, error: error.message || 'Erro desconhecido no servidor' };
   }
 }

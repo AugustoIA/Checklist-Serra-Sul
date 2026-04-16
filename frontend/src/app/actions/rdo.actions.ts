@@ -115,7 +115,7 @@ export async function fetchRelatoriosDiarios(osId?: number, isSandbox: boolean =
     .from('relatorios_diarios')
     .select(`
       *,
-      ordens_servico ( num_os, numero_os, empresa ),
+      ordens_servico ( numero_os:num_os, empresa ),
       rdo_fotos ( url_foto, legenda )
     `)
     .eq('is_sandbox', isSandbox)

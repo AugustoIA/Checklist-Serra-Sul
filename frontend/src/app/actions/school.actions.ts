@@ -103,7 +103,7 @@ export async function resolveInspectionItem(itemId: string, resolutionData: Part
     .update({
       ...resolutionData,
       concluido: true,
-      data_solucao: new Date().toISOString()
+      data_solucao: new Date().toISOString().split('T')[0]
     })
     .eq('id', itemId)
     .select()

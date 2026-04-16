@@ -62,7 +62,7 @@ export async function fetchActiveOS() {
       .from('ordens_servico')
       .select('*')
       .neq('status', 'finalizada')
-      .order('numero_os', { ascending: false });
+      .order('num_os', { ascending: false });
 
     if (error) throw error;
     return { success: true, data };

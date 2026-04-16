@@ -52,26 +52,66 @@ export default function ChecklistsPage() {
   const linkedOSMap = useMemo(() => {
     if (!data || !allOSs) return {};
     const map: Record<string, any> = {};
-    const processedOSs = allOSs.map(os => {
-      let items = os.itens_servico;
-      if (typeof items === 'string' && items.length > 2) { try { items = JSON.parse(items); } catch { items = []; } }
-      const links = os.checklist_vinculado ? os.checklist_vinculado.split(',').map((s: string) => s.trim()).filter(Boolean) : [];
-      return { ...os, parsedItems: Array.isArray(items) ? items : [], links };
-    });
+
+    // Pre-process each OS: extract all CK-timestamps and addresses it covers
+    const processedOSs = allOSs
+      .filter(os => os.status !== 'finalizada')
+      .map(os => {
+        // 1. CK-[timestamp] links from checklist_vinculado field
+        const ckIds = new Set<string>(
+          (os.checklist_vinculado || '').split(',')
+            .map((s: string) => s.trim())
+            .filter(Boolean)
+        );
+
+        // 2. Address-based links from rateio_imoveis JSON array
+        let addresses = new Set<string>();
+        if (Array.isArray(os.rateio_imoveis)) {
+          os.rateio_imoveis.forEach((r: any) => {
+            const addr = r.complemento || r.Complemento;
+            if (addr) addresses.add(addr.trim().toLowerCase());
+          });
+        }
+        // Also try direct complemento if it's not a "Múltiplos Locais" summary
+        if (os.complemento && !os.complemento.toLowerCase().includes('múltiplos')) {
+          addresses.add(os.complemento.trim().toLowerCase());
+        }
+
+        // 3. Checklist numbers from itens_servico JSON items
+        let items = os.itens_servico;
+        if (typeof items === 'string' && items.length > 2) { try { items = JSON.parse(items); } catch { items = []; } }
+        const linkedNums = new Set<string>(
+          (Array.isArray(items) ? items : [])
+            .map((i: any) => i.checklistNum)
+            .filter(Boolean)
+        );
+
+        return { ...os, ckIds, addresses, linkedNums };
+      });
+
     data.forEach(cl => {
-      const clId = cl.id?.toString();
+      // Convert checklist created_at to CK-[timestamp] format for matching
+      const clTimestamp = cl.created_at ? new Date(cl.created_at).getTime() : null;
+      const clCkId = clTimestamp ? `CK-${clTimestamp}` : null;
       const clNum = cl.num_checklist;
-      const clAddr = cl.complemento;
+      const clAddr = cl.complemento?.trim().toLowerCase();
+
       const found = processedOSs.find(os => {
-        if (os.status === 'finalizada') return false;
-        if (os.links.includes(clId) || os.links.includes(`CK-${clId}`) || os.links.includes(clNum)) return true;
-        if (os.parsedItems.some((item: any) => item.checklistNum === clNum)) return true;
-        if (!clAddr) return false;
-        if (os.complemento === clAddr || (Array.isArray(os.complemento) && os.complemento.includes(clAddr))) return true;
+        // Priority 1: Direct CK-timestamp match (most reliable)
+        if (clCkId && os.ckIds.has(clCkId)) return true;
+
+        // Priority 2: Checklist number in itens_servico
+        if (clNum && os.linkedNums.has(clNum)) return true;
+
+        // Priority 3: Address match
+        if (clAddr && os.addresses.has(clAddr)) return true;
+
         return false;
       });
+
       if (found) map[cl.id] = found;
     });
+
     return map;
   }, [data, allOSs]);
 

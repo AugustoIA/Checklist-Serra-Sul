@@ -98,7 +98,7 @@ export async function fetchRequisicoes(filtros?: { status?: string, urgen?: stri
     .from('requisicoes_material')
     .select(`
       *,
-      ordens_servico ( numero_os, empresa, valor ),
+      ordens_servico ( numero_os:num_os, empresa, valor ),
       requisicao_itens ( id, descricao, quantidade, unidade )
     `)
     .order('created_at', { ascending: false });
@@ -117,7 +117,7 @@ export async function fetchRequisicaoById(id: string) {
     .from('requisicoes_material')
     .select(`
       *,
-      ordens_servico ( id, numero_os, empresa, valor, rateio_imoveis ),
+      ordens_servico ( id, numero_os:num_os, empresa, valor, rateio_imoveis ),
       requisicao_itens ( * ),
       log_compras ( * )
     `)

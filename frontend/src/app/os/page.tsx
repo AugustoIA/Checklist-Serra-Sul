@@ -4,6 +4,7 @@ import { useRouter } from 'next/navigation';
 import React, { useState, useMemo, useRef } from 'react';
 import { useVirtualizer } from '@tanstack/react-virtual';
 import { useOrders } from '@/hooks/useOS';
+import { useChecklists } from '@/hooks/useChecklists';
 import {
   FileText,
   Search,
@@ -15,14 +16,14 @@ import {
   History,
   UploadCloud,
   Inbox,
-  ArrowRight,
+  Download,
 } from 'lucide-react';
 import { useSandbox } from '@/context/SandboxContext';
 import Link from 'next/link';
 import { fetchPendingChecklists } from '@/app/actions/os.actions';
 import { useQuery } from '@tanstack/react-query';
 import { formatCurrency } from '@/lib/utils/currency';
-import { exportOSToExcel } from '@/lib/utils/excel.utils';
+import { exportOSToExcel, exportDashboardToExcel } from '@/lib/utils/excel.utils';
 import { Skeleton } from '@/components/ui/Skeleton';
 import { PremiumCSVImporter } from '@/components/ui/PremiumCSVImporter';
 import { importOSBatch } from '@/app/actions/os.actions';
@@ -31,6 +32,7 @@ export default function OrdersPage() {
   const router = useRouter();
   const { isSandbox } = useSandbox();
   const { data, isLoading } = useOrders();
+  const { data: allChecklists } = useChecklists();
   const [searchTerm, setSearchTerm] = useState('');
   const [isImporterOpen, setIsImporterOpen] = useState(false);
   const [statusFilter, setStatusFilter] = useState<'todos' | 'pendente' | 'andamento' | 'finalizada'>('todos');
@@ -127,6 +129,14 @@ export default function OrdersPage() {
           <p className="text-[12px] font-medium text-[#8E8E93]">Mobilização de recursos e cronogramas de engenharia</p>
         </div>
         <div className="flex items-center gap-2">
+          <button
+            onClick={() => exportDashboardToExcel(data || [], allChecklists || [])}
+            className="btn-secondary text-[12px] px-3 py-2 group relative"
+            title="Baixar Dashboard Excel — 4 abas pré-configuradas: Imóveis, OS, Checklists e Itens"
+          >
+            <Download className="w-4 h-4 text-emerald-600" />
+            <span className="hidden sm:inline">Dashboard XLSX</span>
+          </button>
           <button onClick={() => setIsImporterOpen(true)} className="btn-secondary text-[12px] px-3 py-2">
             <UploadCloud className="w-4 h-4" />
             Importar

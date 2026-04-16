@@ -6,51 +6,59 @@ import { Eraser, CheckCircle2 } from 'lucide-react';
 
 interface SignaturePadProps {
   onSave: (dataUrl: string | null) => void;
+  onClear?: () => void;
   defaultValue?: string | null;
-  label: string;
+  label?: string;
   variant?: 'light' | 'dark';
 }
 
-export const SignaturePad = ({ onSave, defaultValue, label, variant = 'light' }: SignaturePadProps) => {
+export const SignaturePad = ({ onSave, onClear, defaultValue, label, variant = 'light' }: SignaturePadProps) => {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const signaturePadRef = useRef<SignaturePadNative | null>(null);
 
   useEffect(() => {
-    if (canvasRef.current) {
-      const canvas = canvasRef.current;
-      const ratio = Math.max(window.devicePixelRatio || 1, 1);
-      canvas.width = canvas.offsetWidth * ratio;
-      canvas.height = canvas.offsetHeight * ratio;
-      canvas.getContext('2d')?.scale(ratio, ratio);
+    if (!canvasRef.current) return;
+    const canvas = canvasRef.current;
+    const ratio = Math.max(window.devicePixelRatio || 1, 1);
+    canvas.width = canvas.offsetWidth * ratio;
+    canvas.height = canvas.offsetHeight * ratio;
+    canvas.getContext('2d')?.scale(ratio, ratio);
 
-      const isDark = variant === 'dark';
-      signaturePadRef.current = new SignaturePadNative(canvas, {
-        backgroundColor: isDark ? 'rgba(0,0,0,0)' : 'rgb(255, 255, 255)',
-        penColor: isDark ? 'rgb(255, 215, 0)' : 'rgb(0, 0, 0)', // Gold on dark, Black on light
-      });
+    // Manually prevent default on touch events to avoid the passive listener warning
+    // This is required because signature_pad uses touchstart/touchmove internally
+    const preventTouchDefault = (e: TouchEvent) => e.preventDefault();
+    canvas.addEventListener('touchstart', preventTouchDefault, { passive: false });
+    canvas.addEventListener('touchmove', preventTouchDefault, { passive: false });
 
-      if (defaultValue) {
-        signaturePadRef.current.fromDataURL(defaultValue);
-      }
+    const isDark = variant === 'dark';
+    signaturePadRef.current = new SignaturePadNative(canvas, {
+      backgroundColor: isDark ? 'rgba(0,0,0,0)' : 'rgb(255, 255, 255)',
+      penColor: isDark ? 'rgb(255, 215, 0)' : 'rgb(15, 23, 42)',
+      velocityFilterWeight: 0.7,
+      minWidth: 1.5,
+      maxWidth: 3,
+    });
 
-      signaturePadRef.current.addEventListener('beginStroke', () => {
-        // Optional: clear on first stroke if it was a default value?
-      });
-
-      signaturePadRef.current.addEventListener('endStroke', () => {
-        const dataUrl = signaturePadRef.current?.toDataURL();
-        onSave(dataUrl || null);
-      });
+    if (defaultValue) {
+      signaturePadRef.current.fromDataURL(defaultValue);
     }
 
+    signaturePadRef.current.addEventListener('endStroke', () => {
+      const dataUrl = signaturePadRef.current?.toDataURL();
+      onSave(dataUrl || null);
+    });
+
     return () => {
+      canvas.removeEventListener('touchstart', preventTouchDefault);
+      canvas.removeEventListener('touchmove', preventTouchDefault);
       signaturePadRef.current?.off();
     };
-  }, [onSave, defaultValue]);
+  }, [variant, defaultValue, onSave]);
 
   const clear = () => {
     signaturePadRef.current?.clear();
     onSave(null);
+    onClear?.();
   };
 
   return (

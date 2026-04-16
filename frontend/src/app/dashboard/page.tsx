@@ -130,7 +130,7 @@ export default function DashboardPage() {
     { label: 'Hoje', value: data?.checklists.hoje || 0, icon: Calendar, color: 'text-brand-green' },
     { label: 'Total no Período', value: data?.checklists.total || 0, icon: BarChart3, color: 'text-blue-600' },
     { label: 'O.S. Vinculadas', value: data?.conversionFlow.vinculados || 0, icon: CheckCircle2, color: 'text-emerald-500' },
-    { label: 'Sem O.S. Vinculada', value: data?.checklists.semOS || 0, icon: FileText, color: 'text-amber-600' },
+    { label: 'Tempo Médio Reforma', value: `${data?.performanceData.avgDays || 0} dias`, icon: Clock, color: 'text-amber-600' },
   ];
 
   const COLORS = ['#007E7A', '#F9B233', '#1e3a8a', '#64748b'];
@@ -472,6 +472,59 @@ export default function DashboardPage() {
                   </td>
                 </tr>
               ))}
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      {/* INDIVIDUAL PERFORMANCE TABLE */}
+      <section className="space-y-4">
+        <div className="flex items-center justify-between px-2">
+          <h2 className="text-[10px] font-bold text-slate-400 uppercase tracking-[0.2em]">Desempenho de Execução (Individual)</h2>
+          <span className="text-[9px] font-black text-brand-green uppercase bg-emerald-50 px-2 py-0.5 rounded-full">Top 10 Finalizadas</span>
+        </div>
+        <div className="bg-white rounded-3xl border border-slate-100 shadow-sm overflow-hidden">
+          <table className="w-full text-left border-collapse">
+            <thead>
+              <tr className="bg-slate-50/50">
+                <th className="px-6 py-4 text-[10px] font-bold text-slate-400 uppercase tracking-wider">Imóvel / OS</th>
+                <th className="px-6 py-4 text-[10px] font-bold text-slate-400 uppercase tracking-wider">Tempo Gasto</th>
+                <th className="px-6 py-4 text-[10px] font-bold text-slate-400 uppercase tracking-wider text-center">Status Performance</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-slate-50">
+              {data?.performanceData.items.map((item, i) => (
+                <tr key={item.id} className="hover:bg-slate-50/30 transition-all">
+                  <td className="px-6 py-4">
+                    <div className="flex flex-col">
+                      <span className="font-bold text-slate-800 tracking-tight text-xs uppercase">{item.imovel}</span>
+                      <span className="text-[9px] font-bold text-slate-400 uppercase">OS: {item.numero_os}</span>
+                    </div>
+                  </td>
+                  <td className="px-6 py-4">
+                    <div className="flex items-center gap-2">
+                      <Clock className={`w-3 h-3 ${item.isWithinDeadline ? 'text-teal-500' : 'text-rose-500'}`} />
+                      <span className="text-xs font-black text-slate-700">{item.dias} dias</span>
+                    </div>
+                  </td>
+                  <td className="px-6 py-4 text-center">
+                     <span className={`text-[9px] font-black uppercase px-3 py-1 rounded-full ${
+                       item.isWithinDeadline 
+                        ? 'text-teal-600 bg-teal-50 border border-teal-100' 
+                        : 'text-rose-600 bg-rose-50 border border-rose-100'
+                     }`}>
+                       {item.status}
+                     </span>
+                  </td>
+                </tr>
+              ))}
+              {(!data?.performanceData.items || data.performanceData.items.length === 0) && (
+                <tr>
+                  <td colSpan={3} className="px-6 py-10 text-center text-slate-400 text-[10px] font-bold uppercase tracking-widest italic">
+                    Nenhuma reforma finalizada para o período selecionado.
+                  </td>
+                </tr>
+              )}
             </tbody>
           </table>
         </div>

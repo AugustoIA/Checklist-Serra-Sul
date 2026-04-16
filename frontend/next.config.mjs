@@ -20,7 +20,12 @@ const nextConfig = {
   typescript: {
     // Atenção: Ignoramos erros de tipo para garantir que o build complete mesmo com pendências de refatoração
     ignoreBuildErrors: true,
-  }
+  },
+  experimental: {
+    serverActions: {
+      bodySizeLimit: '50mb',
+    },
+  },
 };
 
 export default withPWA(nextConfig);

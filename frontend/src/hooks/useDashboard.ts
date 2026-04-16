@@ -47,6 +47,17 @@ interface DashboardStats {
     orcamentoEstourado: number;
     climaDelay: number;
   };
+  performanceData: {
+    avgDays: number;
+    items: Array<{
+      id: string;
+      numero_os: string;
+      imovel: string;
+      dias: number;
+      status: string;
+      isWithinDeadline: boolean;
+    }>;
+  };
 }
 
 export function useDashboard(filters?: { year?: number; month?: number; imovelId?: string }) {

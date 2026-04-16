@@ -19,7 +19,8 @@ import {
   Package,
   School,
   HelpCircle,
-  Download
+  Download,
+  BookOpen
 } from 'lucide-react';
 import { useAuth } from '@/hooks/useAuth';
 import { generateManualPDF } from '@/lib/utils/manual-generator';
@@ -51,6 +52,7 @@ export const Sidebar = ({ isCollapsed, onToggle, isOpen }: SidebarProps) => {
     { id: 'dashboard', label: 'Painel BI', icon: BarChart3, href: '/dashboard', roles: ['ADMIN', 'ENGENHEIRO'] },
     { id: 'checklists', label: 'Checklists', icon: CheckCircle2, href: '/checklists', roles: ['ADMIN', 'ENGENHEIRO', 'FISCAL'] },
     { id: 'os', label: 'Ordens de Serviço', icon: FileText, href: '/os', roles: ['ADMIN', 'ENGENHEIRO', 'FISCAL'] },
+    { id: 'diario-fiscal', label: 'Diário do Fiscal', icon: BookOpen, href: '/diario-fiscal', roles: ['ADMIN', 'ENGENHEIRO', 'FISCAL'] },
     { id: 'rdo', label: 'Diário de Obra', icon: ClipboardList, href: '/rdo', roles: ['ADMIN', 'ENGENHEIRO', 'FISCAL'] },
     { id: 'suprimentos', label: 'Suprimentos', icon: ShoppingCart, href: '/suprimentos', roles: ['ADMIN', 'ENGENHEIRO', 'FISCAL'] },
     { id: 'estoque', label: 'Estoque Central', icon: Package, href: '/estoque', roles: ['ADMIN', 'ENGENHEIRO'] },

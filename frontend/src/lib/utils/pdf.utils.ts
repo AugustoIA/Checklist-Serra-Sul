@@ -851,7 +851,7 @@ export const generateSchoolInspectionPDF = async (inspecao: any) => {
   doc.setFontSize(9);
   doc.setFont('helvetica', 'normal');
   doc.setTextColor(204, 235, 233);
-  doc.text(`N° ${inspecao.num_inspeccao || '—'}   |   Serra Sul Engenharia SST`, 15, 31);
+  doc.text(`N° ${inspecao.num_inspeccao || '—'}   |   Tipo: ${inspecao.tipo_inspecao || 'Rotina'}`, 15, 31);
   doc.text(`Emissão: ${new Date().toLocaleDateString('pt-BR')}`, 15, 38);
 
   let currentY = 58;
@@ -868,8 +868,9 @@ export const generateSchoolInspectionPDF = async (inspecao: any) => {
     theme: 'plain',
     body: [
       ['Unidade Escolar:', inspecao.escola_nome || '—', 'ID SAP:', inspecao.escola_id_sap || '—'],
-      ['Data da Inspeção:', inspecao.data_inspecao ? new Date(inspecao.data_inspecao).toLocaleDateString('pt-BR') : '—', 'Fiscal Responsável:', inspecao.fiscal_nome || 'SST'],
+      ['Data da Inspeção:', inspecao.data_inspecao ? new Date(inspecao.data_inspecao).toLocaleDateString('pt-BR') : '—', 'Fiscal Responsável:', inspecao.fiscal_nome || inspecao.fiscal || 'SST'],
       ['Total de Ambientes:', (inspecao.itens || []).length, 'Status Geral:', (inspecao.itens || []).some((i: any) => i.status === 'nao_conforme') ? 'NÃO CONFORME' : 'CONFORME'],
+      ['Representante:', inspecao.rep_nome || 'Não informado', '', ''],
     ],
     headStyles: { fillColor: [241, 245, 249], textColor: [71, 85, 105], fontStyle: 'bold' },
     styles: { fontSize: 9, cellPadding: 2.5 },
@@ -994,14 +995,25 @@ export const generateSchoolInspectionPDF = async (inspecao: any) => {
   currentY += 20;
 
   // ── Assinaturas ──────────────────────────────────────────────────────────────
-  if (currentY > 250) { doc.addPage(); currentY = 20; }
+  if (currentY > 230) { doc.addPage(); currentY = 20; }
+  
+  const sigW = 50, sigH = 20;
+
+  // Fiscal
+  if (inspecao.signature_fiscal) {
+    try { doc.addImage(inspecao.signature_fiscal, 'PNG', 15, currentY, sigW, sigH); } catch {}
+  }
   doc.setTextColor(...DARK);
   doc.setFontSize(8);
-  doc.line(15, currentY + 20, 90, currentY + 20);
-  doc.text('Fiscal Responsável — Serra Sul SST', 15, currentY + 26);
+  doc.line(15, currentY + sigH + 2, 90, currentY + sigH + 2);
+  doc.text(`Fiscal: ${inspecao.fiscal_nome || 'Responsável SST'}`, 15, currentY + sigH + 8);
 
-  doc.line(115, currentY + 20, 195, currentY + 20);
-  doc.text('Representante da Unidade Escolar', 115, currentY + 26);
+  // Representante
+  if (inspecao.signature_rep) {
+    try { doc.addImage(inspecao.signature_rep, 'PNG', 115, currentY, sigW, sigH); } catch {}
+  }
+  doc.line(115, currentY + sigH + 2, 195, currentY + sigH + 2);
+  doc.text(`Representante: ${inspecao.rep_nome || 'Unidade Escolar'}`, 115, currentY + sigH + 8);
 
   // ── Paginação ─────────────────────────────────────────────────────────────────
   const pageCount = (doc as any).internal.getNumberOfPages();

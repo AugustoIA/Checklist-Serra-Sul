@@ -6,7 +6,39 @@ interface jsPDFWithAutoTable extends jsPDF {
   autoTable: (options: any) => jsPDF;
 }
 
-export const generateSchoolInspectionPDF = (inspection: any) => {
+// Helper function to load image and convert to Base64 to avoid CORS and loading issues in jsPDF
+const loadImage = (url: string): Promise<string> => {
+  return new Promise((resolve) => {
+    if (!url) {
+      resolve('');
+      return;
+    }
+    
+    // If it's already base64, just return it
+    if (url.startsWith('data:')) {
+      resolve(url);
+      return;
+    }
+
+    const img = new Image();
+    img.crossOrigin = 'anonymous'; 
+    img.onload = () => {
+      const canvas = document.createElement('canvas');
+      canvas.width = img.width;
+      canvas.height = img.height;
+      const ctx = canvas.getContext('2d');
+      ctx?.drawImage(img, 0, 0);
+      resolve(canvas.toDataURL('image/jpeg', 0.8));
+    };
+    img.onerror = () => {
+      console.warn(`Falha ao carregar imagem para o PDF: ${url}`);
+      resolve(''); // Return empty string to skip this image in the PDF
+    };
+    img.src = url;
+  });
+};
+
+export const generateSchoolInspectionPDF = async (inspection: any) => {
   const doc = new jsPDF({
     orientation: 'portrait',
     unit: 'mm',
@@ -26,16 +58,15 @@ export const generateSchoolInspectionPDF = (inspection: any) => {
   doc.setFillColor(15, 23, 42); // Slate 900
   doc.rect(0, 0, pageWidth, 50, 'F');
   
-  // Logo placeholder or image
+  // Logo placeholder
   try {
-    doc.addImage('/logo-serra-sul.png', 'PNG', margin, 12, 45, 25);
-  } catch (e) {
+    // Attempt to load logo - use local path or base64
     doc.setTextColor(255, 255, 255);
     doc.setFontSize(14);
     doc.text('SERRA SUL', margin, 20);
     doc.setFontSize(8);
     doc.text('ENGINEERING', margin, 25);
-  }
+  } catch (e) {}
 
   doc.setTextColor(255, 255, 255);
   doc.setFont('helvetica', 'bold');
@@ -45,8 +76,8 @@ export const generateSchoolInspectionPDF = (inspection: any) => {
   doc.setFontSize(9);
   doc.setFont('helvetica', 'normal');
   doc.setTextColor(148, 163, 184); // Slate 400
-  doc.text(`Nº RELATÓRIO: ${inspection.num_inspeccao}`, pageWidth - margin, 32, { align: 'right' });
-  doc.text(`DATA: ${new Date(inspection.data_inspecao).toLocaleDateString()}`, pageWidth - margin, 37, { align: 'right' });
+  doc.text(`Nº RELATÓRIO: ${inspection.num_inspeccao || 'N/A'}`, pageWidth - margin, 32, { align: 'right' });
+  doc.text(`DATA: ${new Date(inspection.data_inspecao || Date.now()).toLocaleDateString()}`, pageWidth - margin, 37, { align: 'right' });
   doc.text(`SAP ID: ${inspection.sap_id || 'N/A'}`, pageWidth - margin, 42, { align: 'right' });
 
   // --- 2. INFORMAÇÕES GERAIS ---
@@ -61,13 +92,13 @@ export const generateSchoolInspectionPDF = (inspection: any) => {
     margin: { left: margin, right: margin },
     head: [['Campo', 'Descrição']],
     body: [
-      ['Unidade Escolar', inspection.escola_nome],
-      ['Endereço / Localização', inspection.escola_localizacao || 'Não especificado'],
-      ['Responsável Técnico', inspection.responsavel_nome || 'Augusto'],
-      ['Status Geral', inspection.status.toUpperCase()]
+      ['Unidade Escolar', inspection.escola_nome || 'N/A'],
+      ['Representante', inspection.rep_nome || 'Não informado'],
+      ['Fiscal Responsável', inspection.fiscal_nome || 'Fiscal SST'],
+      ['Status Geral', inspection.status?.toUpperCase() || 'PENDENTE']
     ],
     theme: 'striped',
-    headStyles: { fillColor: [51, 65, 85], textColor: [255, 255, 255], fontSize: 9 },
+    headStyles: { fillColor: [15, 23, 42], textColor: [255, 255, 255], fontSize: 9 },
     bodyStyles: { fontSize: 9, cellPadding: 4 },
     columnStyles: { 0: { fontStyle: 'bold', cellWidth: 45 } }
   });
@@ -84,20 +115,23 @@ export const generateSchoolInspectionPDF = (inspection: any) => {
   doc.text('SUMÁRIO DE CONFORMIDADE', margin, currentY);
 
   doc.setFillColor(248, 250, 252);
-  doc.roundedRect(margin, currentY + 5, contentWidth, 25, 3, 3, 'F');
+  doc.rect(margin, currentY + 5, contentWidth, 25, 'F'); // Sharp rect for industrial look
+  doc.setDrawColor(226, 232, 240);
+  doc.rect(margin, currentY + 5, contentWidth, 25, 'S');
   
-  doc.setFontSize(10);
+  doc.setFontSize(8);
   doc.setTextColor(100, 116, 139);
-  doc.text('Total de Itens', margin + 10, currentY + 15);
-  doc.text('Resolvidos', margin + 50, currentY + 15);
-  doc.text('Percentual de Conclusão', margin + 100, currentY + 15);
+  doc.text('TOTAL DE ITENS', margin + 10, currentY + 12);
+  doc.text('RESOLVIDOS', margin + 60, currentY + 12);
+  doc.text('ÍNDICE DE CONFORMIDADE', margin + 110, currentY + 12);
 
   doc.setFontSize(14);
   doc.setTextColor(15, 23, 42);
-  doc.text(`${totalItems}`, margin + 10, currentY + 23);
-  doc.setTextColor(percentage === 100 ? [16, 185, 129] : [15, 23, 42]);
-  doc.text(`${resolvedItems}`, margin + 50, currentY + 23);
-  doc.text(`${percentage}%`, margin + 100, currentY + 23);
+  doc.text(`${totalItems}`, margin + 10, currentY + 22);
+  doc.text(`${resolvedItems}`, margin + 60, currentY + 22);
+  
+  if (percentage === 100) doc.setTextColor(16, 185, 129);
+  doc.text(`${percentage}%`, margin + 110, currentY + 22);
 
   currentY += 45;
 
@@ -108,8 +142,9 @@ export const generateSchoolInspectionPDF = (inspection: any) => {
   doc.text('DETALHAMENTO POR AMBIENTE', margin, currentY);
   currentY += 8;
 
-  inspection.items?.forEach((item: any, idx: number) => {
-    // Check page space
+  for (let idx = 0; idx < (inspection.items?.length || 0); idx++) {
+    const item = inspection.items[idx];
+    
     if (currentY > pageHeight - 60) {
       doc.addPage();
       currentY = 20;
@@ -122,10 +157,12 @@ export const generateSchoolInspectionPDF = (inspection: any) => {
     doc.setFont('helvetica', 'bold');
     doc.text(`${idx + 1}. ${item.bloco} - ${item.local}`, margin + 4, currentY + 6.5);
     
-    // Status Badge inside header
-    const statusText = item.concluido ? 'RESOLVIDO' : 'PENDENTE';
-    const statusColor = item.concluido ? [16, 185, 129] : [245, 158, 11];
-    doc.setTextColor(...statusColor);
+    const statusText = item.concluido ? 'CONFORME' : 'NÃO CONFORME';
+    if (item.concluido) {
+      doc.setTextColor(16, 185, 129);
+    } else {
+      doc.setTextColor(225, 29, 72); // Rose 600
+    }
     doc.text(statusText, pageWidth - margin - 4, currentY + 6.5, { align: 'right' });
     doc.setTextColor(15, 23, 42);
     
@@ -134,15 +171,15 @@ export const generateSchoolInspectionPDF = (inspection: any) => {
     // Diagnóstico
     doc.setFontSize(9);
     doc.setFont('helvetica', 'bold');
-    doc.text('DIAGNÓSTICO:', margin, currentY);
+    doc.text('DIAGNÓSTICO TÉCNICO:', margin, currentY);
     doc.setFont('helvetica', 'normal');
-    const diagLines = doc.splitTextToSize(item.descricao_problema, contentWidth);
+    const diagLines = doc.splitTextToSize(item.descricao_problema || 'Nenhuma observação.', contentWidth);
     doc.text(diagLines, margin, currentY + 5);
     currentY += (diagLines.length * 4.5) + 10;
 
     // EVIDÊNCIAS ANTES
     doc.setFont('helvetica', 'bold');
-    doc.text('EVIDÊNCIAS DE CAMPO (ANTES):', margin, currentY);
+    doc.text('EVIDÊNCIAS DE CAMPO (AS-FOUND):', margin, currentY);
     currentY += 6;
 
     const imgWidth = 55;
@@ -150,7 +187,8 @@ export const generateSchoolInspectionPDF = (inspection: any) => {
     const spacing = 5;
     let xOffset = margin;
 
-    item.fotos_antes?.forEach((ev: any, fIdx: number) => {
+    const fotosAntes = item.fotos_antes || [];
+    for (const ev of fotosAntes) {
       const url = typeof ev === 'object' ? ev.url : ev;
       const loc = typeof ev === 'object' ? ev.local : 'Registro';
       const comment = typeof ev === 'object' ? ev.comentario : '';
@@ -161,19 +199,22 @@ export const generateSchoolInspectionPDF = (inspection: any) => {
         if (currentY > pageHeight - 60) { doc.addPage(); currentY = 20; xOffset = margin; }
       }
 
-      try {
-        doc.addImage(url, 'JPEG', xOffset, currentY, imgWidth, imgHeight);
-        doc.setFontSize(7);
-        doc.setFont('helvetica', 'bold');
-        doc.text(`LOCAL: ${loc.toUpperCase()}`, xOffset, currentY + imgHeight + 3);
-        if (comment) {
-          doc.setFont('helvetica', 'italic');
-          const cLines = doc.splitTextToSize(comment, imgWidth);
-          doc.text(cLines, xOffset, currentY + imgHeight + 6.5);
-        }
-      } catch (e) {}
+      const base64 = await loadImage(url);
+      if (base64) {
+        try {
+          doc.addImage(base64, 'JPEG', xOffset, currentY, imgWidth, imgHeight, undefined, 'FAST');
+          doc.setFontSize(6);
+          doc.setFont('helvetica', 'bold');
+          doc.text(`${loc.toUpperCase()}`, xOffset, currentY + imgHeight + 3);
+          if (comment) {
+            doc.setFont('helvetica', 'normal');
+            const cLines = doc.splitTextToSize(comment, imgWidth);
+            doc.text(cLines, xOffset, currentY + imgHeight + 6);
+          }
+        } catch (e) {}
+      }
       xOffset += imgWidth + spacing;
-    });
+    }
 
     currentY += imgHeight + 20;
 
@@ -182,19 +223,19 @@ export const generateSchoolInspectionPDF = (inspection: any) => {
       if (currentY > pageHeight - 60) { doc.addPage(); currentY = 20; }
       
       doc.setFont('helvetica', 'bold');
-      doc.setFontSize(9);
-      doc.text('AÇÕES EXECUTADAS:', margin, currentY);
+      doc.text('AÇÃO CORRETIVA EXECUTADA:', margin, currentY);
       doc.setFont('helvetica', 'normal');
       const solLines = doc.splitTextToSize(item.descricao_solucao || 'N/A', contentWidth);
       doc.text(solLines, margin, currentY + 5);
       currentY += (solLines.length * 4.5) + 10;
 
       doc.setFont('helvetica', 'bold');
-      doc.text('EVIDÊNCIAS DE CONCLUSÃO (DEPOIS):', margin, currentY);
+      doc.text('COMPROVAÇÃO DE SOLUÇÃO (AS-BUILT):', margin, currentY);
       currentY += 6;
 
       xOffset = margin;
-      item.fotos_depois?.forEach((ev: any, fIdx: number) => {
+      const fotosDepois = item.fotos_depois || [];
+      for (const ev of fotosDepois) {
         const url = typeof ev === 'object' ? ev.url : ev;
         const loc = typeof ev === 'object' ? ev.local : 'Conclusão';
         const comment = typeof ev === 'object' ? ev.comentario : '';
@@ -205,48 +246,70 @@ export const generateSchoolInspectionPDF = (inspection: any) => {
           if (currentY > pageHeight - 60) { doc.addPage(); currentY = 20; xOffset = margin; }
         }
 
-        try {
-          doc.addImage(url, 'JPEG', xOffset, currentY, imgWidth, imgHeight);
-          doc.setFontSize(7);
-          doc.setFont('helvetica', 'bold');
-          doc.text(`REF: ${loc.toUpperCase()}`, xOffset, currentY + imgHeight + 3);
-          if (comment) {
-            doc.setFont('helvetica', 'italic');
-            const cLines = doc.splitTextToSize(comment, imgWidth);
-            doc.text(cLines, xOffset, currentY + imgHeight + 6.5);
-          }
-        } catch (e) {}
+        const base64 = await loadImage(url);
+        if (base64) {
+          try {
+            doc.addImage(base64, 'JPEG', xOffset, currentY, imgWidth, imgHeight, undefined, 'FAST');
+            doc.setFontSize(6);
+            doc.setFont('helvetica', 'bold');
+            doc.text(`${loc.toUpperCase()}`, xOffset, currentY + imgHeight + 3);
+            if (comment) {
+              doc.setFont('helvetica', 'normal');
+              const cLines = doc.splitTextToSize(comment, imgWidth);
+              doc.text(cLines, xOffset, currentY + imgHeight + 6);
+            }
+          } catch (e) {}
+        }
         xOffset += imgWidth + spacing;
-      });
+      }
       currentY += imgHeight + 25;
     } else {
       currentY += 10;
     }
-  });
+  }
 
   // --- 5. BLOCO DE ASSINATURAS ---
-  if (currentY > pageHeight - 50) {
+  if (currentY > pageHeight - 70) {
     doc.addPage();
     currentY = 40;
   } else {
     currentY += 20;
   }
 
-  const sigWidth = 70;
-  const sigSpacing = (contentWidth - (sigWidth * 2)) / 3;
+  const sigWidth = 60;
+  const sigHeight = 25;
+  const sigPosX1 = margin + 15;
+  const sigPosX2 = pageWidth - margin - sigWidth - 15;
 
-  doc.setDrawColor(200);
-  doc.line(margin + sigSpacing, currentY, margin + sigSpacing + sigWidth, currentY);
-  doc.line(pageWidth - margin - sigSpacing - sigWidth, currentY, pageWidth - margin - sigSpacing, currentY);
+  // Assinatura Fiscal
+  if (inspection.signature_fiscal) {
+    const sigBase64 = await loadImage(inspection.signature_fiscal);
+    if (sigBase64) {
+      doc.addImage(sigBase64, 'PNG', sigPosX1, currentY - sigHeight, sigWidth, sigHeight);
+    }
+  }
+  
+  // Assinatura Rep
+  if (inspection.signature_rep) {
+    const sigBase64 = await loadImage(inspection.signature_rep);
+    if (sigBase64) {
+      doc.addImage(sigBase64, 'PNG', sigPosX2, currentY - sigHeight, sigWidth, sigHeight);
+    }
+  }
+
+  doc.setDrawColor(203, 213, 225);
+  doc.line(sigPosX1, currentY, sigPosX1 + sigWidth, currentY);
+  doc.line(sigPosX2, currentY, sigPosX2 + sigWidth, currentY);
 
   doc.setFontSize(8);
   doc.setFont('helvetica', 'bold');
-  doc.text('RESPONSÁVEL PELA INSPEÇÃO', margin + sigSpacing + (sigWidth/2), currentY + 5, { align: 'center' });
-  doc.text('SUPERVISÃO / ENGENHARIA', pageWidth - margin - sigSpacing - (sigWidth/2), currentY + 5, { align: 'center' });
+  doc.text(inspection.fiscal_nome?.toUpperCase() || 'FISCAL SST', sigPosX1 + (sigWidth / 2), currentY + 5, { align: 'center' });
+  doc.text(inspection.rep_nome?.toUpperCase() || 'REPRESENTANTE ESCOLA', sigPosX2 + (sigWidth / 2), currentY + 5, { align: 'center' });
 
+  doc.setFontSize(7);
   doc.setFont('helvetica', 'normal');
-  doc.text('Assinatura e Carimbo', margin + sigSpacing + (sigWidth/2), currentY + 9, { align: 'center' });
-  doc.text('Aprovação Técnica', pageWidth - margin - sigSpacing - (sigWidth/2), currentY + 9, { align: 'center' });
+  doc.text('ASSINATURA DO FISCAL', sigPosX1 + (sigWidth / 2), currentY + 9, { align: 'center' });
+  doc.text('ASSINATURA DO REPRESENTANTE', sigPosX2 + (sigWidth / 2), currentY + 9, { align: 'center' });
 
   // --- 6. FOOTER / PAGINAÇÃO ---
   const totalPages = (doc as any).internal.getNumberOfPages();
@@ -257,7 +320,7 @@ export const generateSchoolInspectionPDF = (inspection: any) => {
     
     doc.setFontSize(7);
     doc.setTextColor(148, 163, 184);
-    doc.text('ESTE DOCUMENTO É PROPRIEDADE DA SERRA SUL ENGINEERING - USO RESTRITO', margin, pageHeight - 10);
+    doc.text('RELATÓRIO GERADO PELO SISTEMA DE GESTÃO SERRA SUL ENGINEERING', margin, pageHeight - 10);
     doc.text(`Página ${i} de ${totalPages}`, pageWidth - margin, pageHeight - 10, { align: 'right' });
   }
 

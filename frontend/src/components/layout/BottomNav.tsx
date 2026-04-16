@@ -16,7 +16,8 @@ import {
   Users,
   Settings,
   Plus,
-  BrainCircuit
+  BrainCircuit,
+  BookOpen
 } from 'lucide-react';
 import { useAuth } from '@/hooks/useAuth';
 
@@ -28,6 +29,7 @@ export function BottomNav() {
     { id: 'dashboard',    label: 'Painel',   icon: BarChart3,    href: '/dashboard',    roles: ['ADMIN', 'ENGENHEIRO'] },
     { id: 'checklists',   label: 'Checks',   icon: CheckCircle2, href: '/checklists',   roles: ['ADMIN', 'ENGENHEIRO', 'FISCAL'] },
     { id: 'os',           label: 'O.S.',     icon: FileText,     href: '/os',           roles: ['ADMIN', 'ENGENHEIRO', 'FISCAL'] },
+    { id: 'diario-fiscal',label: 'Diário',   icon: BookOpen,     href: '/diario-fiscal',roles: ['ADMIN', 'ENGENHEIRO', 'FISCAL'] },
     { id: 'rdo',          label: 'RDO',      icon: ClipboardList,href: '/rdo',          roles: ['ADMIN', 'ENGENHEIRO', 'FISCAL'] },
     { id: 'suprimentos',  label: 'Supri',    icon: ShoppingCart, href: '/suprimentos',  roles: ['ADMIN', 'ENGENHEIRO', 'FISCAL'] },
     { id: 'estoque',      label: 'Estoque',  icon: Package,      href: '/estoque',      roles: ['ADMIN', 'ENGENHEIRO'] },

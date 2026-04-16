@@ -123,8 +123,13 @@ export interface ISchoolInspection {
   sap_id?: string;
   escola_nome: string;
   data_inspecao: string;
+  tipo_inspecao: 'Rotina' | 'Técnica' | 'Urgente';
   status: 'pendente' | 'resolvido' | 'concluido';
   fiscal_id: string;
+  fiscal_nome?: string;
+  rep_nome?: string;
+  signature_fiscal?: string;
+  signature_rep?: string;
   created_at: string;
   updated_at?: string;
 }
