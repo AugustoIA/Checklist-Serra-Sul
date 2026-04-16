@@ -19,15 +19,18 @@ import { useSchoolInspections } from '@/hooks/useSchools';
 import Link from 'next/link';
 import { Skeleton } from '@/components/ui/Skeleton';
 import { exportSchoolToExcel } from '@/lib/utils/excel.utils';
-import { fetchSchoolInspectionById } from '@/app/actions/school.actions';
+import { fetchSchoolInspectionById, updateSchoolInspectionStatus } from '@/app/actions/school.actions';
 import { generateSchoolInspectionPDF } from '@/lib/utils/school-pdf';
 import { toast } from 'sonner';
+import { useQueryClient } from '@tanstack/react-query';
 
 export default function EscolasPage() {
   const router = useRouter();
+  const queryClient = useQueryClient();
   const { data, isLoading, error } = useSchoolInspections();
   const [searchTerm, setSearchTerm] = useState('');
   const [statusFilter, setStatusFilter] = useState<'todos' | 'pendente' | 'resolvido' | 'concluido'>('todos');
+  const [aceitandoId, setAceitandoId] = useState<string | null>(null);
 
   const filteredData = useMemo(() => {
     if (!data) return [];
@@ -78,6 +81,24 @@ export default function EscolasPage() {
       }
     } catch (err) {
       toast.error('Erro ao gerar PDF', { id: 'export-pdf' });
+    }
+  };
+
+  const handleAceite = async (insId: string) => {
+    setAceitandoId(insId);
+    toast.loading('Validando resolução em campo...', { id: 'aceite-' + insId });
+    try {
+      const result = await updateSchoolInspectionStatus(insId, 'concluido');
+      if (result.success) {
+        toast.success('✅ Aceite confirmado — inspeção concluída!', { id: 'aceite-' + insId });
+        queryClient.invalidateQueries({ queryKey: ['school-inspections'] });
+      } else {
+        toast.error('Erro ao confirmar aceite: ' + result.error, { id: 'aceite-' + insId });
+      }
+    } catch {
+      toast.error('Erro ao confirmar aceite', { id: 'aceite-' + insId });
+    } finally {
+      setAceitandoId(null);
     }
   };
 
@@ -269,22 +290,33 @@ export default function EscolasPage() {
                     {getStatusBadge(ins.status)}
                   </td>
                   <td className="px-6 py-4 text-right">
-                    <div className="flex items-center justify-end gap-1">
-                      <button
-                        onClick={() => handleExportPDF(ins.id)}
-                        className="p-1.5 text-slate-400 hover:text-brand-navy hover:bg-slate-100 rounded-sm border border-transparent hover:border-slate-200 transition-all"
-                        title="Baixar PDF"
-                      >
-                        <Download className="w-4 h-4" />
-                      </button>
-                      <Link
-                        href={`/escolas/inspeccao/${ins.id}`}
-                        className="p-1.5 text-slate-400 hover:text-brand-green hover:bg-brand-green/10 rounded-sm border border-transparent hover:border-brand-green/30 transition-all"
-                        title="Abrir"
-                      >
-                        <ChevronRight className="w-4 h-4" />
-                      </Link>
-                    </div>
+                      <div className="flex items-center justify-end gap-1">
+                        {ins.status === 'resolvido' && (
+                          <button
+                            onClick={() => handleAceite(ins.id)}
+                            disabled={aceitandoId === ins.id}
+                            className="flex items-center gap-1 px-2 py-1 text-[9px] font-black uppercase tracking-widest bg-blue-50 text-blue-700 border border-blue-200 rounded-sm hover:bg-blue-100 transition-all disabled:opacity-50"
+                            title="Confirmar resolução em campo e concluir"
+                          >
+                            <CheckCircle2 className="w-3 h-3" />
+                            Aceite
+                          </button>
+                        )}
+                        <button
+                          onClick={() => handleExportPDF(ins.id)}
+                          className="p-1.5 text-slate-400 hover:text-brand-navy hover:bg-slate-100 rounded-sm border border-transparent hover:border-slate-200 transition-all"
+                          title="Baixar PDF"
+                        >
+                          <Download className="w-4 h-4" />
+                        </button>
+                        <Link
+                          href={`/escolas/inspeccao/${ins.id}`}
+                          className="p-1.5 text-slate-400 hover:text-brand-green hover:bg-brand-green/10 rounded-sm border border-transparent hover:border-brand-green/30 transition-all"
+                          title="Abrir"
+                        >
+                          <ChevronRight className="w-4 h-4" />
+                        </Link>
+                      </div>
                   </td>
                 </tr>
               ))}

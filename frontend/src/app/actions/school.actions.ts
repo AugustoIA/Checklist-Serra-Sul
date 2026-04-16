@@ -176,3 +176,27 @@ export async function updateSchoolSapId(id: string, sapId: string) {
   revalidatePath('/escolas');
   return { success: true };
 }
+
+/**
+ * ATUALIZAR STATUS DE UMA INSPEÇÃO ESCOLAR
+ * Usado para o fluxo de Aceite: resolvido → concluido
+ */
+export async function updateSchoolInspectionStatus(
+  id: string,
+  status: 'pendente' | 'resolvido' | 'concluido'
+) {
+  const supabase = createSupabaseServerClient();
+
+  const { error } = await supabase
+    .from('school_inspections')
+    .update({ status })
+    .eq('id', id);
+
+  if (error) {
+    console.error('Erro ao atualizar status da inspeção:', error);
+    return { success: false, error: error.message };
+  }
+
+  revalidatePath('/escolas');
+  return { success: true };
+}
